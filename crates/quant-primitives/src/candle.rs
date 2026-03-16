@@ -71,6 +71,23 @@ impl Candle {
     }
 }
 
+/// Time boundaries extracted from a candle slice.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CandleRange {
+    pub earliest: DateTime<Utc>,
+    pub latest: DateTime<Utc>,
+}
+
+impl CandleRange {
+    /// Extract time boundaries from a non-empty, sorted candle slice.
+    /// Returns `None` if the slice is empty.
+    pub fn from_candles(candles: &[Candle]) -> Option<Self> {
+        let earliest = candles.first()?.timestamp;
+        let latest = candles.last()?.timestamp;
+        Some(Self { earliest, latest })
+    }
+}
+
 #[cfg(test)]
 #[path = "candle_tests.rs"]
 mod tests;

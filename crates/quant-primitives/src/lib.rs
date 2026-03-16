@@ -29,7 +29,7 @@ mod position_config;
 mod symbol;
 pub mod taxonomy;
 
-pub use candle::{Candle, CandleError};
+pub use candle::{Candle, CandleError, CandleRange};
 pub use currency::Currency;
 pub use interval::{interval_duration, Interval, IntervalError};
 pub use position_config::{PositionConfig, PositionConfigError};

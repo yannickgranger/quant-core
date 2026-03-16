@@ -90,3 +90,38 @@ fn candle_error_display_empty_aggregation() {
     let err = CandleError::EmptyAggregation;
     assert!(err.to_string().contains("empty"));
 }
+
+#[test]
+fn candle_range_empty_slice_returns_none() {
+    assert_eq!(CandleRange::from_candles(&[]), None);
+}
+
+#[test]
+fn candle_range_single_candle() {
+    let ts = Utc
+        .with_ymd_and_hms(2026, 1, 1, 0, 0, 0)
+        .single()
+        .expect("valid datetime");
+    let candle = Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(1000), ts)
+        .expect("valid candle");
+    let range = CandleRange::from_candles(&[candle]).expect("non-empty slice");
+    assert_eq!(range.earliest, ts);
+    assert_eq!(range.latest, ts);
+}
+
+#[test]
+fn candle_range_multiple_candles() {
+    use chrono::Duration;
+    let ts1 = Utc
+        .with_ymd_and_hms(2026, 1, 1, 0, 0, 0)
+        .single()
+        .expect("valid datetime");
+    let ts2 = ts1 + Duration::days(5);
+    let c1 =
+        Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(1000), ts1).expect("valid");
+    let c2 =
+        Candle::new(dec!(200), dec!(210), dec!(190), dec!(205), dec!(2000), ts2).expect("valid");
+    let range = CandleRange::from_candles(&[c1, c2]).expect("non-empty slice");
+    assert_eq!(range.earliest, ts1);
+    assert_eq!(range.latest, ts2);
+}
