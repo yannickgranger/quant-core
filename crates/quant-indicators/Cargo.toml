@@ -1,0 +1,19 @@
+[package]
+name = "quant-indicators"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure indicator math library for trading — MA, RSI, Bollinger, MACD, ATR, HRP"
+
+[lints]
+workspace = true
+
+[dependencies]
+quant-primitives = { workspace = true }
+rust_decimal = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+rust_decimal_macros = { workspace = true }

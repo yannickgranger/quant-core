@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/quant-primitives",
+    "crates/quant-indicators",
+    "crates/quant-metrics",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+# Internal
+quant-primitives = { path = "crates/quant-primitives" }
+quant-indicators = { path = "crates/quant-indicators" }
+quant-metrics = { path = "crates/quant-metrics" }
+
+# Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Decimal (no float lies)
+rust_decimal = { version = "1", features = ["serde"] }
+rust_decimal_macros = "1"
+
+# Serialization
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+
+# Error handling
+thiserror = "2"
+
+# Testing
+proptest = "1"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
