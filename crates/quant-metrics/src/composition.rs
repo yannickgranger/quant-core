@@ -8,6 +8,8 @@ use std::collections::{BTreeSet, HashMap};
 use chrono::{DateTime, Datelike, Utc};
 use rust_decimal::Decimal;
 
+use quant_indicators::hrp;
+
 use crate::MetricsError;
 
 // Re-export analytics and risk_metrics through composition for backward compatibility.
@@ -577,11 +579,11 @@ fn compute_hrp_weights(series: &[ReturnSeries]) -> (Vec<Decimal>, Vec<String>) {
     }
 
     // Per-leg means and variances from ALL observations (no data loss)
-    let means: Vec<f64> = per_leg.iter().map(|r| hrp_mean(r)).collect();
+    let means: Vec<f64> = per_leg.iter().map(|r| hrp::mean(r)).collect();
     let variances: Vec<f64> = per_leg
         .iter()
         .enumerate()
-        .map(|(i, r)| hrp_variance(r, means[i]))
+        .map(|(i, r)| hrp::variance(r, means[i]))
         .collect();
 
     // Check for zero-variance legs
@@ -605,7 +607,7 @@ fn compute_hrp_weights(series: &[ReturnSeries]) -> (Vec<Decimal>, Vec<String>) {
     // Step 1: Pairwise correlation matrix — each pair uses only their
     // common timestamps, preserving maximum data per pair (#1355).
     let corr = hrp_pairwise_correlation(&ts_lookups, series, min_obs, &mut warnings);
-    let dist = hrp_distance_matrix(&corr);
+    let dist = hrp::distance_matrix(&corr);
 
     // Pairwise deletion can produce non-PSD matrices. Detect via triangle
     // inequality violations in the distance matrix — these would corrupt
@@ -619,30 +621,19 @@ fn compute_hrp_weights(series: &[ReturnSeries]) -> (Vec<Decimal>, Vec<String>) {
     }
 
     // Step 2: Build dendrogram
-    let tree = hrp_build_dendrogram(&dist, n);
+    let tree = hrp::build_dendrogram(&dist, n);
 
     // Step 3: Recursive bisection (uses per-leg variances from full data)
     let mut weights_f64 = vec![0.0; n];
-    hrp_recursive_bisect(&tree, &variances, 1.0, &mut weights_f64);
+    hrp::recursive_bisect(&tree, &variances, 1.0, &mut weights_f64);
 
     // Convert to Decimal
     let weights: Vec<Decimal> = weights_f64
         .iter()
-        .map(|w| {
-            let scaled = (w * 1_000_000.0).round() / 1_000_000.0;
-            Decimal::try_from(scaled).unwrap_or(Decimal::ZERO)
-        })
+        .filter_map(|w| hrp::decimal_from_f64(*w).ok())
         .collect();
 
     (weights, warnings)
-}
-
-fn hrp_mean(data: &[f64]) -> f64 {
-    data.iter().sum::<f64>() / data.len() as f64
-}
-
-fn hrp_variance(data: &[f64], mean: f64) -> f64 {
-    data.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (data.len() - 1) as f64
 }
 
 /// Pairwise Pearson correlation: each (i,j) pair is computed using only the
@@ -720,20 +711,6 @@ fn hrp_pairwise_correlation(
     corr
 }
 
-/// Convert correlation to distance: d(i,j) = sqrt((1 - corr(i,j)) / 2)
-fn hrp_distance_matrix(corr: &[Vec<f64>]) -> Vec<Vec<f64>> {
-    let n = corr.len();
-    let mut dist = vec![vec![0.0; n]; n];
-    for i in 0..n {
-        for j in (i + 1)..n {
-            let d = ((1.0 - corr[i][j]) / 2.0).sqrt();
-            dist[i][j] = d;
-            dist[j][i] = d;
-        }
-    }
-    dist
-}
-
 /// Check triangle inequality on distance matrix: d(i,k) <= d(i,j) + d(j,k).
 /// Violations indicate a non-PSD correlation matrix from pairwise deletion.
 fn hrp_check_triangle_inequality(dist: &[Vec<f64>]) -> bool {
@@ -752,136 +729,6 @@ fn hrp_check_triangle_inequality(dist: &[Vec<f64>]) -> bool {
         }
     }
     true
-}
-
-#[derive(Debug)]
-enum HrpClusterNode {
-    Leaf(usize),
-    Branch {
-        left: Box<HrpClusterNode>,
-        right: Box<HrpClusterNode>,
-    },
-}
-
-/// Find the pair of active nodes with the smallest distance.
-fn hrp_find_closest_pair(
-    nodes: &[Option<HrpClusterNode>],
-    work_dist: &[Vec<f64>],
-) -> (usize, usize) {
-    let active: Vec<usize> = nodes
-        .iter()
-        .enumerate()
-        .filter_map(|(i, n)| n.as_ref().map(|_| i))
-        .collect();
-
-    let mut min_d = f64::INFINITY;
-    let mut best = (active[0], *active.get(1).unwrap_or(&active[0]));
-    for (ai, &i) in active.iter().enumerate() {
-        for &j in &active[ai + 1..] {
-            if work_dist[i][j] < min_d {
-                min_d = work_dist[i][j];
-                best = (i, j);
-            }
-        }
-    }
-    best
-}
-
-/// Update the distance matrix after merging clusters `ci` and `cj` (UPGMA linkage).
-/// Invalidates column/row `cj` by setting distances to infinity.
-fn hrp_update_distances(
-    nodes: &[Option<HrpClusterNode>],
-    work_dist: &mut [Vec<f64>],
-    sizes: &[usize],
-    ci: usize,
-    cj: usize,
-    size_merged: usize,
-) {
-    for k in 0..nodes.len() {
-        if k == ci || k == cj || nodes[k].is_none() {
-            continue;
-        }
-        let d_new = (work_dist[ci][k] * sizes[ci] as f64 + work_dist[cj][k] * sizes[cj] as f64)
-            / size_merged as f64;
-        work_dist[ci][k] = d_new;
-        work_dist[k][ci] = d_new;
-    }
-    for val in &mut work_dist[cj] {
-        *val = f64::INFINITY;
-    }
-    for row in work_dist.iter_mut() {
-        row[cj] = f64::INFINITY;
-    }
-}
-
-/// Build dendrogram via agglomerative clustering with weighted average linkage (UPGMA).
-fn hrp_build_dendrogram(dist: &[Vec<f64>], n: usize) -> HrpClusterNode {
-    if n == 1 {
-        return HrpClusterNode::Leaf(0);
-    }
-
-    let mut nodes: Vec<Option<HrpClusterNode>> =
-        (0..n).map(|i| Some(HrpClusterNode::Leaf(i))).collect();
-    let mut work_dist: Vec<Vec<f64>> = dist.to_vec();
-    let mut sizes: Vec<usize> = vec![1; n];
-
-    for _ in 0..(n - 1) {
-        let (ci, cj) = hrp_find_closest_pair(&nodes, &work_dist);
-
-        let Some(left) = nodes[ci].take() else {
-            continue;
-        };
-        let Some(right) = nodes[cj].take() else {
-            nodes[ci] = Some(left);
-            continue;
-        };
-
-        let size_merged = sizes[ci] + sizes[cj];
-        hrp_update_distances(&nodes, &mut work_dist, &sizes, ci, cj, size_merged);
-        sizes[ci] = size_merged;
-
-        nodes[ci] = Some(HrpClusterNode::Branch {
-            left: Box::new(left),
-            right: Box::new(right),
-        });
-    }
-
-    nodes
-        .into_iter()
-        .find_map(|n| n)
-        .unwrap_or(HrpClusterNode::Leaf(0))
-}
-
-/// Walk the dendrogram, splitting weight between subtrees using inverse-variance.
-fn hrp_recursive_bisect(node: &HrpClusterNode, variances: &[f64], weight: f64, out: &mut [f64]) {
-    match node {
-        HrpClusterNode::Leaf(i) => {
-            out[*i] = weight;
-        }
-        HrpClusterNode::Branch { left, right } => {
-            let var_left = hrp_cluster_variance(left, variances);
-            let var_right = hrp_cluster_variance(right, variances);
-            let total = var_left + var_right;
-
-            if total < 1e-30 {
-                hrp_recursive_bisect(left, variances, weight * 0.5, out);
-                hrp_recursive_bisect(right, variances, weight * 0.5, out);
-            } else {
-                let alpha = 1.0 - var_left / total;
-                hrp_recursive_bisect(left, variances, weight * alpha, out);
-                hrp_recursive_bisect(right, variances, weight * (1.0 - alpha), out);
-            }
-        }
-    }
-}
-
-fn hrp_cluster_variance(node: &HrpClusterNode, variances: &[f64]) -> f64 {
-    match node {
-        HrpClusterNode::Leaf(i) => variances[*i],
-        HrpClusterNode::Branch { left, right } => {
-            hrp_cluster_variance(left, variances) + hrp_cluster_variance(right, variances)
-        }
-    }
 }
 
 enum StepResult {

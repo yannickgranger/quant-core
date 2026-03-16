@@ -136,22 +136,32 @@ pub fn spread_stats_to_decimal(mean: f64, std: f64) -> (Decimal, Decimal) {
 // ── OLS regression ──────────────────────────────────────────────────────────
 
 /// Simple OLS: y = alpha + beta * x.  Returns (alpha, beta).
+///
+/// Uses mean-centered formula to avoid catastrophic cancellation with
+/// large values (e.g., BTC prices at 50,000+).
 fn ols_regression(x: &[f64], y: &[f64]) -> Result<(f64, f64), CointegrationMathError> {
     let n = x.len() as f64;
-    let sum_x: f64 = x.iter().sum();
-    let sum_y: f64 = y.iter().sum();
-    let sum_xy: f64 = x.iter().zip(y.iter()).map(|(a, b)| a * b).sum();
-    let sum_x2: f64 = x.iter().map(|a| a * a).sum();
+    let mean_x = x.iter().sum::<f64>() / n;
+    let mean_y = y.iter().sum::<f64>() / n;
 
-    let denom = n * sum_x2 - sum_x * sum_x;
-    if denom.abs() < 1e-15 {
+    let mut sum_dx_dy: f64 = 0.0;
+    let mut sum_dx2: f64 = 0.0;
+
+    for (xi, yi) in x.iter().zip(y.iter()) {
+        let dx = xi - mean_x;
+        let dy = yi - mean_y;
+        sum_dx_dy += dx * dy;
+        sum_dx2 += dx * dx;
+    }
+
+    if sum_dx2 < 1e-15 {
         return Err(CointegrationMathError::DegenerateData(
             "x series has zero variance".to_string(),
         ));
     }
 
-    let beta = (n * sum_xy - sum_x * sum_y) / denom;
-    let alpha = (sum_y - beta * sum_x) / n;
+    let beta = sum_dx_dy / sum_dx2;
+    let alpha = mean_y - beta * mean_x;
 
     Ok((alpha, beta))
 }

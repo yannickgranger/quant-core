@@ -481,6 +481,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "proptest",
+ "quant-indicators",
  "rust_decimal",
  "rust_decimal_macros",
  "thiserror",
