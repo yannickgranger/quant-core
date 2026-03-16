@@ -20,6 +20,12 @@ pub fn var(returns: &[Decimal], confidence_pct: u32) -> Decimal {
 
 /// Historical VaR with error handling for insufficient data.
 pub fn try_var(returns: &[Decimal], confidence_pct: u32) -> Result<Decimal, MetricsError> {
+    if confidence_pct == 0 || confidence_pct >= 100 {
+        return Err(MetricsError::InvalidParameter(
+            "confidence_pct must be in (0, 100)".into(),
+        ));
+    }
+
     let n = returns.len();
     let min_observations = (100 / (100 - confidence_pct as usize)).max(10);
 
@@ -44,7 +50,7 @@ pub fn try_var(returns: &[Decimal], confidence_pct: u32) -> Result<Decimal, Metr
 /// Mean of all returns at or below the VaR threshold.
 pub fn cvar(returns: &[Decimal], confidence_pct: u32) -> Decimal {
     let n = returns.len();
-    if n == 0 {
+    if n == 0 || confidence_pct == 0 || confidence_pct >= 100 {
         return Decimal::ZERO;
     }
 

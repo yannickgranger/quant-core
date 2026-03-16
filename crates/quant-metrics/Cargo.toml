@@ -10,6 +10,7 @@ workspace = true
 
 [dependencies]
 chrono = { workspace = true }
+quant-indicators = { workspace = true }
 rust_decimal = { workspace = true }
 thiserror = { workspace = true }
 
