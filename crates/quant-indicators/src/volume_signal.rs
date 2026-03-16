@@ -4,6 +4,8 @@
 //! Implements [`ClassificationIndicator<VolumeSignal>`] — returns `None`
 //! for candles within the warmup window, `Some(VolumeSignal)` thereafter.
 
+use std::fmt;
+
 use quant_primitives::Candle;
 use rust_decimal::Decimal;
 
@@ -22,6 +24,16 @@ pub enum VolumeAnomaly {
     Normal,
     /// Volume is significantly above the rolling average (ratio >= elevated_threshold).
     Elevated,
+}
+
+impl fmt::Display for VolumeAnomaly {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            VolumeAnomaly::Subdued => f.write_str("Subdued"),
+            VolumeAnomaly::Normal => f.write_str("Normal"),
+            VolumeAnomaly::Elevated => f.write_str("Elevated"),
+        }
+    }
 }
 
 /// Output of the VolumeSignal indicator for a single candle.

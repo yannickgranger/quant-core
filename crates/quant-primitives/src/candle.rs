@@ -46,26 +46,32 @@ impl Candle {
         })
     }
 
+    #[must_use]
     pub fn open(&self) -> Decimal {
         self.open
     }
 
+    #[must_use]
     pub fn high(&self) -> Decimal {
         self.high
     }
 
+    #[must_use]
     pub fn low(&self) -> Decimal {
         self.low
     }
 
+    #[must_use]
     pub fn close(&self) -> Decimal {
         self.close
     }
 
+    #[must_use]
     pub fn volume(&self) -> Decimal {
         self.volume
     }
 
+    #[must_use]
     pub fn timestamp(&self) -> DateTime<Utc> {
         self.timestamp
     }
@@ -81,6 +87,7 @@ pub struct CandleRange {
 impl CandleRange {
     /// Extract time boundaries from a non-empty, sorted candle slice.
     /// Returns `None` if the slice is empty.
+    #[must_use]
     pub fn from_candles(candles: &[Candle]) -> Option<Self> {
         let earliest = candles.first()?.timestamp;
         let latest = candles.last()?.timestamp;

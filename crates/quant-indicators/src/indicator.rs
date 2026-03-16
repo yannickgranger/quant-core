@@ -1,7 +1,7 @@
 //! Core indicator trait definitions.
 //!
 //! These are domain abstractions: pure computation contracts with no I/O.
-//! Concrete implementations live alongside these traits in `qbot-indicators`.
+//! Concrete implementations live alongside these traits in `quant-indicators`.
 
 use quant_primitives::Candle;
 
@@ -16,9 +16,11 @@ use crate::{IndicatorError, Series};
 /// [`ClassificationIndicator<T>`] instead.
 pub trait Indicator: Send + Sync {
     /// The name of this indicator (e.g., "SMA(20)").
+    #[must_use]
     fn name(&self) -> &str;
 
     /// Minimum number of candles required before output is valid.
+    #[must_use]
     fn warmup_period(&self) -> usize;
 
     /// Compute the indicator values from candle data.
@@ -34,6 +36,7 @@ pub trait Indicator: Send + Sync {
 /// sufficient history is available.
 pub trait ClassificationIndicator<T>: Send + Sync {
     /// Number of prior candles consumed before first `Some` result is emitted.
+    #[must_use]
     fn lookback(&self) -> usize;
 
     /// Classify each candle. Returns one `Option<T>` per input candle.

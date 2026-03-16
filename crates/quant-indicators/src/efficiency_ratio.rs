@@ -103,11 +103,23 @@ impl EfficiencyRatio {
 
     /// Compute ER for a specific window: candles[start..=end].
     fn er_at(candles: &[Candle], start: usize, end: usize) -> Result<Decimal, IndicatorError> {
-        let closes: Vec<Decimal> = candles[start..=end].iter().map(|c| c.close()).collect();
-        Self::er_from_closes(&closes)
+        let window = &candles[start..=end];
+        let net = (window[window.len() - 1].close() - window[0].close()).abs();
+
+        let mut path = Decimal::ZERO;
+        for j in 1..window.len() {
+            path += (window[j].close() - window[j - 1].close()).abs();
+        }
+
+        if path.is_zero() {
+            return Ok(Decimal::ZERO);
+        }
+
+        Ok(net / path)
     }
 
     /// The lookback period.
+    #[must_use]
     pub fn lookback(&self) -> usize {
         self.lookback
     }
