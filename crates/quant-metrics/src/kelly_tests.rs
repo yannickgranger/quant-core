@@ -125,10 +125,7 @@ fn inputs_all_losses_errors() {
     // No wins → avg_win errors → InsufficientData
     let result = compute_kelly_inputs(&[dec!(-100), dec!(-200)]);
     assert!(
-        matches!(
-            result,
-            Err(crate::MetricsError::InsufficientData { .. })
-        ),
+        matches!(result, Err(crate::MetricsError::InsufficientData { .. })),
         "expected InsufficientData, got: {result:?}"
     );
 }

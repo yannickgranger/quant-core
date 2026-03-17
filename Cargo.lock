@@ -465,7 +465,7 @@ dependencies = [
 
 [[package]]
 name = "quant-indicators"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "quant-primitives",
@@ -477,7 +477,7 @@ dependencies = [
 
 [[package]]
 name = "quant-metrics"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "proptest",
@@ -489,7 +489,7 @@ dependencies = [
 
 [[package]]
 name = "quant-primitives"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "rust_decimal",
