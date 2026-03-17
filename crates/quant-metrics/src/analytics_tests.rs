@@ -6,7 +6,10 @@ use super::*;
 use crate::composition::ReturnPoint;
 
 fn daily_ts(day: u32) -> DateTime<Utc> {
-    let base = Utc.with_ymd_and_hms(2025, 1, 1, 0, 0, 0).unwrap();
+    let base = Utc
+        .with_ymd_and_hms(2025, 1, 1, 0, 0, 0)
+        .earliest()
+        .expect("hardcoded date 2025-01-01T00:00:00Z is always valid");
     base + chrono::Duration::days((day - 1) as i64)
 }
 
