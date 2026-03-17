@@ -31,6 +31,7 @@ pub mod cointegration;
 pub mod composition;
 mod drawdown;
 mod error;
+mod kelly;
 mod math;
 mod returns;
 mod risk_adjusted;
@@ -40,6 +41,7 @@ mod trading;
 
 pub use drawdown::{drawdown_series, max_drawdown, max_drawdown_duration, recovery_time};
 pub use error::MetricsError;
+pub use kelly::{compute_kelly_fraction, compute_kelly_inputs, KellyFraction, KellyMode};
 pub use returns::{annualized_return, cagr, total_return};
 pub use risk_adjusted::{calmar_ratio, information_ratio, sharpe_ratio, sortino_ratio};
 pub use rolling::RollingWindow;
