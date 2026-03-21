@@ -6,7 +6,7 @@
 //! - Dynamic allocation methods (equal-weight, inverse-vol, HRP)
 //! - Time-varying weight schedules
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 
 use chrono::{DateTime, Datelike, Utc};
 use rust_decimal::Decimal;
@@ -16,7 +16,7 @@ mod composition_hrp;
 
 use crate::MetricsError;
 
-use super::{Frequency, PortfolioEquityPoint, ReturnLookup, ReturnPoint, ReturnSeries};
+use super::{PortfolioEquityPoint, ReturnLookup, ReturnSeries};
 
 pub(crate) use composition_hrp::compute_hrp_weights;
 
