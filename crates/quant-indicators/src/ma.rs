@@ -44,3 +44,7 @@ impl Ma {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "ma_tests.rs"]
+mod tests;

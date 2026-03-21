@@ -62,6 +62,51 @@ impl fmt::Display for VolumeSource {
     }
 }
 
+/// Data quality flag for OHLCV candles.
+///
+/// Tracks whether a candle represents a complete interval or partial data
+/// (e.g., provider outage, window invalidation, gap fill).
+#[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CandleQuality {
+    /// All OHLCV data is present and valid for the full interval.
+    #[default]
+    Complete,
+    /// Data is incomplete — `reason` explains why (e.g., "provider timeout").
+    Partial { reason: String },
+}
+
+impl CandleQuality {
+    /// String representation for database storage.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Complete => "complete",
+            Self::Partial { .. } => "partial",
+        }
+    }
+
+    /// Parse from database string representation.
+    ///
+    /// Unknown strings fall back to `Complete` (the default variant).
+    /// Note: the `reason` field travels via serde (JSON), not via this method.
+    #[must_use]
+    pub fn from_str_value(s: &str) -> Self {
+        match s {
+            "complete" => Self::Complete,
+            "partial" => Self::Partial {
+                reason: String::new(),
+            },
+            _ => Self::Complete,
+        }
+    }
+}
+
+impl fmt::Display for CandleQuality {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Candle {
     open: Decimal,
@@ -72,6 +117,8 @@ pub struct Candle {
     timestamp: DateTime<Utc>,
     #[serde(default)]
     volume_source: VolumeSource,
+    #[serde(default)]
+    quality: CandleQuality,
 }
 
 impl Candle {
@@ -95,6 +142,7 @@ impl Candle {
             volume,
             timestamp,
             volume_source: VolumeSource::Unknown,
+            quality: CandleQuality::Complete,
         })
     }
 
@@ -102,6 +150,13 @@ impl Candle {
     #[must_use]
     pub fn with_volume_source(mut self, source: VolumeSource) -> Self {
         self.volume_source = source;
+        self
+    }
+
+    /// Set the data quality flag (builder pattern).
+    #[must_use]
+    pub fn with_quality(mut self, quality: CandleQuality) -> Self {
+        self.quality = quality;
         self
     }
 
@@ -138,6 +193,11 @@ impl Candle {
     #[must_use]
     pub fn volume_source(&self) -> VolumeSource {
         self.volume_source
+    }
+
+    #[must_use]
+    pub fn quality(&self) -> &CandleQuality {
+        &self.quality
     }
 }
 

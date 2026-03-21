@@ -23,11 +23,18 @@ use crate::series::Series;
 ///
 /// # Example
 ///
-/// ```ignore
+/// ```
 /// use quant_indicators::{Indicator, Rsi};
+/// use quant_primitives::Candle;
+/// use chrono::Utc;
+/// use rust_decimal_macros::dec;
 ///
-/// let rsi = Rsi::new(14)?;
-/// let series = rsi.compute(&candles)?;
+/// let ts = Utc::now();
+/// let candles: Vec<Candle> = (0..20).map(|i| {
+///     Candle::new(dec!(100), dec!(110), dec!(90), dec!(100) + rust_decimal::Decimal::from(i), dec!(1000), ts).unwrap()
+/// }).collect();
+/// let rsi = Rsi::new(14).unwrap();
+/// let series = rsi.compute(&candles).unwrap();
 /// ```
 #[derive(Debug, Clone)]
 pub struct Rsi {
