@@ -24,11 +24,19 @@ use crate::series::Series;
 ///
 /// # Example
 ///
-/// ```ignore
+/// ```
 /// use quant_indicators::{Indicator, Atr};
+/// use quant_primitives::Candle;
+/// use chrono::Utc;
+/// use rust_decimal_macros::dec;
 ///
-/// let atr = Atr::new(14)?;
-/// let series = atr.compute(&candles)?;
+/// let ts = Utc::now();
+/// let candles: Vec<Candle> = (0..20).map(|i| {
+///     let d = rust_decimal::Decimal::from(i);
+///     Candle::new(dec!(100) + d, dec!(110) + d, dec!(90) + d, dec!(100) + d, dec!(1000), ts).unwrap()
+/// }).collect();
+/// let atr = Atr::new(14).unwrap();
+/// let series = atr.compute(&candles).unwrap();
 /// ```
 #[derive(Debug, Clone)]
 pub struct Atr {

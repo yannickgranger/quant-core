@@ -20,11 +20,18 @@ use crate::series::Series;
 ///
 /// # Example
 ///
-/// ```ignore
+/// ```
 /// use quant_indicators::{Indicator, Wma};
+/// use quant_primitives::Candle;
+/// use chrono::Utc;
+/// use rust_decimal_macros::dec;
 ///
-/// let wma = Wma::new(20)?;
-/// let series = wma.compute(&candles)?;
+/// let ts = Utc::now();
+/// let candles: Vec<Candle> = (0..20).map(|i| {
+///     Candle::new(dec!(100), dec!(110), dec!(90), dec!(100) + rust_decimal::Decimal::from(i), dec!(1000), ts).unwrap()
+/// }).collect();
+/// let wma = Wma::new(20).unwrap();
+/// let series = wma.compute(&candles).unwrap();
 /// ```
 #[derive(Debug, Clone)]
 pub struct Wma {

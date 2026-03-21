@@ -25,11 +25,18 @@ use crate::series::Series;
 ///
 /// # Example
 ///
-/// ```ignore
+/// ```
 /// use quant_indicators::{Indicator, Macd};
+/// use quant_primitives::Candle;
+/// use chrono::Utc;
+/// use rust_decimal_macros::dec;
 ///
-/// let macd = Macd::new(12, 26)?;
-/// let series = macd.compute(&candles)?;
+/// let ts = Utc::now();
+/// let candles: Vec<Candle> = (0..30).map(|i| {
+///     Candle::new(dec!(100), dec!(110), dec!(90), dec!(100) + rust_decimal::Decimal::from(i), dec!(1000), ts).unwrap()
+/// }).collect();
+/// let macd = Macd::new(12, 26).unwrap();
+/// let series = macd.compute(&candles).unwrap();
 /// ```
 #[derive(Debug, Clone)]
 pub struct Macd {

@@ -48,11 +48,18 @@ impl BollingerResult {
 ///
 /// # Example
 ///
-/// ```ignore
+/// ```
 /// use quant_indicators::BollingerBands;
+/// use quant_primitives::Candle;
+/// use chrono::Utc;
+/// use rust_decimal_macros::dec;
 ///
-/// let bb = BollingerBands::new(20, dec!(2))?;
-/// let result = bb.compute(&candles)?;
+/// let ts = Utc::now();
+/// let candles: Vec<Candle> = (0..20).map(|i| {
+///     Candle::new(dec!(100), dec!(110), dec!(90), dec!(100) + rust_decimal::Decimal::from(i), dec!(1000), ts).unwrap()
+/// }).collect();
+/// let bb = BollingerBands::new(20, dec!(2)).unwrap();
+/// let result = bb.compute(&candles).unwrap();
 /// // result.upper, result.middle, result.lower
 /// ```
 #[derive(Debug, Clone)]

@@ -19,11 +19,18 @@ use crate::wma::Wma;
 ///
 /// # Example
 ///
-/// ```ignore
+/// ```
 /// use quant_indicators::{Indicator, HullMa};
+/// use quant_primitives::Candle;
+/// use chrono::Utc;
+/// use rust_decimal_macros::dec;
 ///
-/// let hull = HullMa::new(20)?;
-/// let series = hull.compute(&candles)?;
+/// let ts = Utc::now();
+/// let candles: Vec<Candle> = (0..25).map(|i| {
+///     Candle::new(dec!(100), dec!(110), dec!(90), dec!(100) + rust_decimal::Decimal::from(i), dec!(1000), ts).unwrap()
+/// }).collect();
+/// let hull = HullMa::new(20).unwrap();
+/// let series = hull.compute(&candles).unwrap();
 /// ```
 #[derive(Debug, Clone)]
 pub struct HullMa {
