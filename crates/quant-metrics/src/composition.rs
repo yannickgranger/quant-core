@@ -84,9 +84,9 @@ impl Frequency {
 
         // Match to nearest standard frequency
         Ok(match median {
-            0..=5400 => Frequency::Hourly,          // <= 1.5h
-            5401..=28800 => Frequency::FourHour,     // <= 8h
-            28801..=259200 => Frequency::Daily,      // <= 3d
+            0..=5400 => Frequency::Hourly,       // <= 1.5h
+            5401..=28800 => Frequency::FourHour, // <= 8h
+            28801..=259200 => Frequency::Daily,  // <= 3d
             _ => Frequency::Weekly,
         })
     }
