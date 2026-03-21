@@ -177,7 +177,10 @@ fn volume_source_as_str_roundtrip() {
 
 #[test]
 fn volume_source_from_unknown_string_defaults_to_unknown() {
-    assert_eq!(VolumeSource::from_str_value("garbage"), VolumeSource::Unknown);
+    assert_eq!(
+        VolumeSource::from_str_value("garbage"),
+        VolumeSource::Unknown
+    );
     assert_eq!(VolumeSource::from_str_value(""), VolumeSource::Unknown);
 }
 
@@ -185,7 +188,10 @@ fn volume_source_from_unknown_string_defaults_to_unknown() {
 fn volume_source_display() {
     assert_eq!(VolumeSource::TradeSize.to_string(), "trade_size");
     assert_eq!(VolumeSource::TickCount.to_string(), "tick_count");
-    assert_eq!(VolumeSource::ExchangeReported.to_string(), "exchange_reported");
+    assert_eq!(
+        VolumeSource::ExchangeReported.to_string(),
+        "exchange_reported"
+    );
     assert_eq!(VolumeSource::Unknown.to_string(), "unknown");
 }
 
@@ -261,7 +267,10 @@ fn candle_quality_as_str_partial() {
 
 #[test]
 fn candle_quality_from_str_value_complete() {
-    assert_eq!(CandleQuality::from_str_value("complete"), CandleQuality::Complete);
+    assert_eq!(
+        CandleQuality::from_str_value("complete"),
+        CandleQuality::Complete
+    );
 }
 
 #[test]
@@ -276,7 +285,10 @@ fn candle_quality_from_str_value_partial() {
 
 #[test]
 fn candle_quality_from_str_value_unknown_defaults_to_complete() {
-    assert_eq!(CandleQuality::from_str_value("garbage"), CandleQuality::Complete);
+    assert_eq!(
+        CandleQuality::from_str_value("garbage"),
+        CandleQuality::Complete
+    );
     assert_eq!(CandleQuality::from_str_value(""), CandleQuality::Complete);
 }
 
