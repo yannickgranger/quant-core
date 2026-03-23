@@ -125,3 +125,243 @@ fn candle_range_multiple_candles() {
     assert_eq!(range.earliest, ts1);
     assert_eq!(range.latest, ts2);
 }
+
+// ── VolumeSource tests ─────────────────────────────────────────────────
+
+#[test]
+fn new_candle_defaults_to_unknown_volume_source() {
+    let ts = Utc::now();
+    let candle = Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(1000), ts)
+        .expect("valid candle");
+    assert_eq!(candle.volume_source(), VolumeSource::Unknown);
+}
+
+#[test]
+fn with_volume_source_sets_trade_size() {
+    let ts = Utc::now();
+    let candle = Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(1000), ts)
+        .expect("valid candle")
+        .with_volume_source(VolumeSource::TradeSize);
+    assert_eq!(candle.volume_source(), VolumeSource::TradeSize);
+}
+
+#[test]
+fn with_volume_source_sets_tick_count() {
+    let ts = Utc::now();
+    let candle = Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(5), ts)
+        .expect("valid candle")
+        .with_volume_source(VolumeSource::TickCount);
+    assert_eq!(candle.volume_source(), VolumeSource::TickCount);
+}
+
+#[test]
+fn with_volume_source_sets_exchange_reported() {
+    let ts = Utc::now();
+    let candle = Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(50000), ts)
+        .expect("valid candle")
+        .with_volume_source(VolumeSource::ExchangeReported);
+    assert_eq!(candle.volume_source(), VolumeSource::ExchangeReported);
+}
+
+#[test]
+fn volume_source_as_str_roundtrip() {
+    for vs in [
+        VolumeSource::TradeSize,
+        VolumeSource::TickCount,
+        VolumeSource::ExchangeReported,
+        VolumeSource::Unknown,
+    ] {
+        assert_eq!(VolumeSource::from_str_value(vs.as_str()), vs);
+    }
+}
+
+#[test]
+fn volume_source_from_unknown_string_defaults_to_unknown() {
+    assert_eq!(
+        VolumeSource::from_str_value("garbage"),
+        VolumeSource::Unknown
+    );
+    assert_eq!(VolumeSource::from_str_value(""), VolumeSource::Unknown);
+}
+
+#[test]
+fn volume_source_display() {
+    assert_eq!(VolumeSource::TradeSize.to_string(), "trade_size");
+    assert_eq!(VolumeSource::TickCount.to_string(), "tick_count");
+    assert_eq!(
+        VolumeSource::ExchangeReported.to_string(),
+        "exchange_reported"
+    );
+    assert_eq!(VolumeSource::Unknown.to_string(), "unknown");
+}
+
+#[test]
+fn serde_roundtrip_with_volume_source() {
+    let ts = Utc
+        .with_ymd_and_hms(2026, 3, 17, 0, 0, 0)
+        .single()
+        .expect("valid datetime");
+    let original = Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(1000), ts)
+        .expect("valid candle")
+        .with_volume_source(VolumeSource::TradeSize);
+    let json = serde_json::to_string(&original).expect("valid json");
+    let parsed: Candle = serde_json::from_str(&json).expect("valid json");
+    assert_eq!(parsed.volume_source(), VolumeSource::TradeSize);
+    assert_eq!(parsed, original);
+}
+
+#[test]
+fn serde_legacy_json_without_volume_source_defaults_to_unknown() {
+    let json = r#"{"open":"100","high":"110","low":"90","close":"105","volume":"1000","timestamp":"2026-03-17T00:00:00Z"}"#;
+    let parsed: Candle = serde_json::from_str(json).expect("valid json");
+    assert_eq!(parsed.volume_source(), VolumeSource::Unknown);
+}
+
+#[test]
+fn volume_source_default_is_unknown() {
+    assert_eq!(VolumeSource::default(), VolumeSource::Unknown);
+}
+
+// ── CandleQuality tests ─────────────────────────────────────────────────
+
+#[test]
+fn candle_quality_default_is_complete() {
+    assert_eq!(CandleQuality::default(), CandleQuality::Complete);
+}
+
+#[test]
+fn candle_quality_complete_serde_roundtrip() {
+    let q = CandleQuality::Complete;
+    let json = serde_json::to_string(&q).expect("serialize");
+    let parsed: CandleQuality = serde_json::from_str(&json).expect("deserialize");
+    assert_eq!(parsed, q);
+}
+
+#[test]
+fn candle_quality_partial_serde_roundtrip() {
+    let q = CandleQuality::Partial {
+        reason: "provider timeout".to_string(),
+    };
+    let json = serde_json::to_string(&q).expect("serialize");
+    let parsed: CandleQuality = serde_json::from_str(&json).expect("deserialize");
+    assert_eq!(parsed, q);
+    if let CandleQuality::Partial { reason } = &parsed {
+        assert_eq!(reason, "provider timeout");
+    } else {
+        panic!("expected Partial variant");
+    }
+}
+
+#[test]
+fn candle_quality_as_str_complete() {
+    assert_eq!(CandleQuality::Complete.as_str(), "complete");
+}
+
+#[test]
+fn candle_quality_as_str_partial() {
+    let q = CandleQuality::Partial {
+        reason: "gap fill".to_string(),
+    };
+    assert_eq!(q.as_str(), "partial");
+}
+
+#[test]
+fn candle_quality_from_str_value_complete() {
+    assert_eq!(
+        CandleQuality::from_str_value("complete"),
+        CandleQuality::Complete
+    );
+}
+
+#[test]
+fn candle_quality_from_str_value_partial() {
+    assert_eq!(
+        CandleQuality::from_str_value("partial"),
+        CandleQuality::Partial {
+            reason: String::new()
+        }
+    );
+}
+
+#[test]
+fn candle_quality_from_str_value_unknown_defaults_to_complete() {
+    assert_eq!(
+        CandleQuality::from_str_value("garbage"),
+        CandleQuality::Complete
+    );
+    assert_eq!(CandleQuality::from_str_value(""), CandleQuality::Complete);
+}
+
+#[test]
+fn candle_quality_display() {
+    assert_eq!(CandleQuality::Complete.to_string(), "complete");
+    assert_eq!(
+        CandleQuality::Partial {
+            reason: "x".to_string()
+        }
+        .to_string(),
+        "partial"
+    );
+}
+
+#[test]
+fn new_candle_defaults_to_complete_quality() {
+    let ts = Utc::now();
+    let candle = Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(1000), ts)
+        .expect("valid candle");
+    assert_eq!(candle.quality(), &CandleQuality::Complete);
+}
+
+#[test]
+fn with_quality_sets_partial() {
+    let ts = Utc::now();
+    let candle = Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(1000), ts)
+        .expect("valid candle")
+        .with_quality(CandleQuality::Partial {
+            reason: "window invalidation".to_string(),
+        });
+    assert_eq!(
+        candle.quality(),
+        &CandleQuality::Partial {
+            reason: "window invalidation".to_string()
+        }
+    );
+}
+
+#[test]
+fn candle_quality_accessor_returns_ref() {
+    let ts = Utc::now();
+    let candle = Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(1000), ts)
+        .expect("valid candle");
+    let quality_ref: &CandleQuality = candle.quality();
+    assert_eq!(quality_ref, &CandleQuality::Complete);
+}
+
+#[test]
+fn serde_legacy_json_without_quality_defaults_to_complete() {
+    let json = r#"{"open":"100","high":"110","low":"90","close":"105","volume":"1000","timestamp":"2026-03-17T00:00:00Z"}"#;
+    let parsed: Candle = serde_json::from_str(json).expect("valid json");
+    assert_eq!(parsed.quality(), &CandleQuality::Complete);
+}
+
+#[test]
+fn serde_roundtrip_with_quality() {
+    let ts = Utc
+        .with_ymd_and_hms(2026, 3, 21, 0, 0, 0)
+        .single()
+        .expect("valid datetime");
+    let original = Candle::new(dec!(100), dec!(110), dec!(90), dec!(105), dec!(1000), ts)
+        .expect("valid candle")
+        .with_quality(CandleQuality::Partial {
+            reason: "provider timeout".to_string(),
+        });
+    let json = serde_json::to_string(&original).expect("valid json");
+    let parsed: Candle = serde_json::from_str(&json).expect("valid json");
+    assert_eq!(
+        parsed.quality(),
+        &CandleQuality::Partial {
+            reason: "provider timeout".to_string()
+        }
+    );
+    assert_eq!(parsed, original);
+}

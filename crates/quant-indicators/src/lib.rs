@@ -14,16 +14,22 @@
 //!
 //! # Example
 //!
-//! ```ignore
+//! ```
 //! use quant_indicators::{Indicator, Sma, Ema};
 //! use quant_primitives::Candle;
+//! use chrono::Utc;
+//! use rust_decimal_macros::dec;
 //!
-//! let sma = Sma::new(20).expect("valid period");
-//! let series = sma.compute(&candles).expect("sufficient data");
+//! let ts = Utc::now();
+//! let candles: Vec<Candle> = (0..20).map(|i| {
+//!     Candle::new(dec!(100), dec!(110), dec!(90), dec!(100) + rust_decimal::Decimal::from(i), dec!(1000), ts).unwrap()
+//! }).collect();
+//! let sma = Sma::new(20).unwrap();
+//! let series = sma.compute(&candles).unwrap();
 //!
 //! // Indicators are composable
-//! let ema = Ema::new(20).expect("valid period");
-//! let ema_series = ema.compute(&candles).expect("sufficient data");
+//! let ema = Ema::new(20).unwrap();
+//! let ema_series = ema.compute(&candles).unwrap();
 //! ```
 
 mod test_helpers;
@@ -43,6 +49,7 @@ mod ma;
 mod ma_type;
 mod macd;
 mod momentum;
+mod rolling_zscore;
 mod rsi;
 mod series;
 mod sma;
@@ -65,6 +72,7 @@ pub use ma::Ma;
 pub use ma_type::MaType;
 pub use macd::Macd;
 pub use momentum::Momentum;
+pub use rolling_zscore::RollingZScore;
 pub use rsi::Rsi;
 pub use series::Series;
 pub use sma::Sma;

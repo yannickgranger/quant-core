@@ -1,0 +1,207 @@
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.45
+   Compiling num-traits v0.2.19
+   Compiling getrandom v0.3.4
+   Compiling serde v1.0.228
+   Compiling zmij v1.0.21
+   Compiling getrandom v0.4.2
+   Compiling zerocopy v0.8.42
+   Compiling rust_decimal v1.40.0
+   Compiling serde_core v1.0.228
+   Compiling thiserror v2.0.18
+   Compiling bit-set v0.8.0
+   Compiling tempfile v3.27.0
+   Compiling rand_core v0.9.5
+   Compiling rand v0.9.2
+   Compiling rand_xorshift v0.4.0
+   Compiling rusty-fork v0.3.1
+   Compiling syn v2.0.117
+   Compiling ppv-lite86 v0.2.21
+   Compiling serde_derive v1.0.228
+   Compiling thiserror-impl v2.0.18
+   Compiling rust_decimal_macros v1.40.0
+   Compiling rand_chacha v0.9.0
+   Compiling proptest v1.10.0
+   Compiling serde_json v1.0.149
+   Compiling chrono v0.4.44
+   Compiling quant-primitives v0.2.0 (/var/home/yg/workspaces/quant-core/.claude/worktrees/feat-7-kelly/crates/quant-primitives)
+   Compiling quant-indicators v0.2.0 (/var/home/yg/workspaces/quant-core/.claude/worktrees/feat-7-kelly/crates/quant-indicators)
+   Compiling quant-metrics v0.2.0 (/var/home/yg/workspaces/quant-core/.claude/worktrees/feat-7-kelly/crates/quant-metrics)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.51s
+     Running unittests src/lib.rs (target/debug/deps/quant_metrics-72e6a500cfc5e1af)
+
+running 15 tests
+test kelly::tests::full_kelly_standard_case ... FAILED
+test kelly::tests::breakeven_system_returns_zero ... FAILED
+test kelly::tests::half_kelly_halves_fraction ... FAILED
+test kelly::tests::inputs_all_losses_errors ... FAILED
+test kelly::tests::inputs_from_pnls ... FAILED
+test kelly::tests::inputs_empty_pnls_errors ... FAILED
+test kelly::tests::inputs_all_wins_errors ... FAILED
+test kelly::tests::kelly_fraction_display ... FAILED
+test kelly::tests::kelly_mode_display ... FAILED
+test kelly::tests::negative_ratio_returns_zero ... FAILED
+test kelly::tests::no_edge_returns_zero ... FAILED
+test kelly::tests::perfect_system_capped_at_one ... FAILED
+test kelly::tests::quarter_kelly_quarters_fraction ... FAILED
+test kelly::tests::zero_ratio_returns_zero ... FAILED
+test kelly::tests::zero_win_rate_returns_zero ... FAILED
+
+failures:
+
+---- kelly::tests::full_kelly_standard_case stdout ----
+
+thread 'kelly::tests::full_kelly_standard_case' (898181) panicked at crates/quant-metrics/src/kelly.rs:78:5:
+not yet implemented
+
+---- kelly::tests::breakeven_system_returns_zero stdout ----
+
+thread 'kelly::tests::breakeven_system_returns_zero' (898180) panicked at crates/quant-metrics/src/kelly.rs:78:5:
+not yet implemented
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- kelly::tests::half_kelly_halves_fraction stdout ----
+
+thread 'kelly::tests::half_kelly_halves_fraction' (898182) panicked at crates/quant-metrics/src/kelly.rs:78:5:
+not yet implemented
+
+---- kelly::tests::inputs_all_losses_errors stdout ----
+
+thread 'kelly::tests::inputs_all_losses_errors' (898183) panicked at crates/quant-metrics/src/kelly.rs:89:5:
+not yet implemented
+
+---- kelly::tests::inputs_from_pnls stdout ----
+
+thread 'kelly::tests::inputs_from_pnls' (898186) panicked at crates/quant-metrics/src/kelly.rs:89:5:
+not yet implemented
+
+---- kelly::tests::inputs_empty_pnls_errors stdout ----
+
+thread 'kelly::tests::inputs_empty_pnls_errors' (898185) panicked at crates/quant-metrics/src/kelly.rs:89:5:
+not yet implemented
+
+---- kelly::tests::inputs_all_wins_errors stdout ----
+
+thread 'kelly::tests::inputs_all_wins_errors' (898184) panicked at crates/quant-metrics/src/kelly.rs:89:5:
+not yet implemented
+
+---- kelly::tests::kelly_fraction_display stdout ----
+
+thread 'kelly::tests::kelly_fraction_display' (898187) panicked at crates/quant-metrics/src/kelly.rs:78:5:
+not yet implemented
+
+---- kelly::tests::kelly_mode_display stdout ----
+
+thread 'kelly::tests::kelly_mode_display' (898188) panicked at crates/quant-metrics/src/kelly.rs:37:9:
+not yet implemented
+
+---- kelly::tests::negative_ratio_returns_zero stdout ----
+
+thread 'kelly::tests::negative_ratio_returns_zero' (898189) panicked at crates/quant-metrics/src/kelly.rs:78:5:
+not yet implemented
+
+---- kelly::tests::no_edge_returns_zero stdout ----
+
+thread 'kelly::tests::no_edge_returns_zero' (898190) panicked at crates/quant-metrics/src/kelly.rs:78:5:
+not yet implemented
+
+---- kelly::tests::perfect_system_capped_at_one stdout ----
+
+thread 'kelly::tests::perfect_system_capped_at_one' (898191) panicked at crates/quant-metrics/src/kelly.rs:78:5:
+not yet implemented
+
+---- kelly::tests::quarter_kelly_quarters_fraction stdout ----
+
+thread 'kelly::tests::quarter_kelly_quarters_fraction' (898192) panicked at crates/quant-metrics/src/kelly.rs:78:5:
+not yet implemented
+
+---- kelly::tests::zero_ratio_returns_zero stdout ----
+
+thread 'kelly::tests::zero_ratio_returns_zero' (898193) panicked at crates/quant-metrics/src/kelly.rs:78:5:
+not yet implemented
+
+---- kelly::tests::zero_win_rate_returns_zero stdout ----
+
+thread 'kelly::tests::zero_win_rate_returns_zero' (898194) panicked at crates/quant-metrics/src/kelly.rs:78:5:
+not yet implemented
+
+
+failures:
+    kelly::tests::breakeven_system_returns_zero
+    kelly::tests::full_kelly_standard_case
+    kelly::tests::half_kelly_halves_fraction
+    kelly::tests::inputs_all_losses_errors
+    kelly::tests::inputs_all_wins_errors
+    kelly::tests::inputs_empty_pnls_errors
+    kelly::tests::inputs_from_pnls
+    kelly::tests::kelly_fraction_display
+    kelly::tests::kelly_mode_display
+    kelly::tests::negative_ratio_returns_zero
+    kelly::tests::no_edge_returns_zero
+    kelly::tests::perfect_system_capped_at_one
+    kelly::tests::quarter_kelly_quarters_fraction
+    kelly::tests::zero_ratio_returns_zero
+    kelly::tests::zero_win_rate_returns_zero
+
+test result: FAILED. 0 passed; 15 failed; 0 ignored; 0 measured; 125 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p quant-metrics --lib`
+   Compiling quant-metrics v0.2.0 (/var/home/yg/workspaces/quant-core/.claude/worktrees/feat-7-kelly/crates/quant-metrics)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.90s
+     Running unittests src/lib.rs (target/debug/deps/quant_metrics-72e6a500cfc5e1af)
+
+running 15 tests
+test kelly::tests::breakeven_system_returns_zero ... ok
+test kelly::tests::full_kelly_standard_case ... ok
+test kelly::tests::inputs_empty_pnls_errors ... ok
+test kelly::tests::half_kelly_halves_fraction ... ok
+test kelly::tests::inputs_all_wins_errors ... FAILED
+test kelly::tests::inputs_all_losses_errors ... ok
+test kelly::tests::kelly_mode_display ... ok
+test kelly::tests::negative_ratio_returns_zero ... ok
+test kelly::tests::kelly_fraction_display ... ok
+test kelly::tests::no_edge_returns_zero ... ok
+test kelly::tests::inputs_from_pnls ... ok
+test kelly::tests::perfect_system_capped_at_one ... ok
+test kelly::tests::quarter_kelly_quarters_fraction ... ok
+test kelly::tests::zero_ratio_returns_zero ... ok
+test kelly::tests::zero_win_rate_returns_zero ... ok
+
+failures:
+
+---- kelly::tests::inputs_all_wins_errors stdout ----
+
+thread 'kelly::tests::inputs_all_wins_errors' (899275) panicked at crates/quant-metrics/src/kelly_tests.rs:117:5:
+expected DivisionByZero, got: Err(InsufficientData { required: 1, actual: 0 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    kelly::tests::inputs_all_wins_errors
+
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 125 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p quant-metrics --lib`
+   Compiling quant-metrics v0.2.0 (/var/home/yg/workspaces/quant-core/.claude/worktrees/feat-7-kelly/crates/quant-metrics)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.88s
+     Running unittests src/lib.rs (target/debug/deps/quant_metrics-72e6a500cfc5e1af)
+
+running 15 tests
+test kelly::tests::breakeven_system_returns_zero ... ok
+test kelly::tests::full_kelly_standard_case ... ok
+test kelly::tests::half_kelly_halves_fraction ... ok
+test kelly::tests::inputs_empty_pnls_errors ... ok
+test kelly::tests::inputs_all_losses_errors ... ok
+test kelly::tests::inputs_all_wins_errors ... ok
+test kelly::tests::inputs_from_pnls ... ok
+test kelly::tests::kelly_fraction_display ... ok
+test kelly::tests::kelly_mode_display ... ok
+test kelly::tests::negative_ratio_returns_zero ... ok
+test kelly::tests::no_edge_returns_zero ... ok
+test kelly::tests::perfect_system_capped_at_one ... ok
+test kelly::tests::quarter_kelly_quarters_fraction ... ok
+test kelly::tests::zero_ratio_returns_zero ... ok
+test kelly::tests::zero_win_rate_returns_zero ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 125 filtered out; finished in 0.00s
+

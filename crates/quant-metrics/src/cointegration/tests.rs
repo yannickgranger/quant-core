@@ -49,7 +49,9 @@ fn cointegrated_pair_has_low_p_value() {
         result.half_life.is_some(),
         "cointegrated pair should have a finite half-life"
     );
-    let hl = result.half_life.unwrap();
+    let hl = result
+        .half_life
+        .expect("cointegrated pair must have a finite half-life");
     assert!(
         hl > 0.0 && hl < 100.0,
         "half-life should be reasonable, got {}",

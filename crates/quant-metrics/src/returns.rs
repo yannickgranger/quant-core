@@ -125,14 +125,24 @@ fn ln_approx(x: Decimal) -> Decimal {
     let y = x - one;
 
     if y.abs() < Decimal::from(1) {
-        // Taylor series around 1
+        // Taylor series around 1 (10 terms for better accuracy)
         let y2 = y * y;
         let y3 = y2 * y;
         let y4 = y3 * y;
         let y5 = y4 * y;
+        let y6 = y5 * y;
+        let y7 = y6 * y;
+        let y8 = y7 * y;
+        let y9 = y8 * y;
+        let y10 = y9 * y;
 
         y - y2 / Decimal::from(2) + y3 / Decimal::from(3) - y4 / Decimal::from(4)
             + y5 / Decimal::from(5)
+            - y6 / Decimal::from(6)
+            + y7 / Decimal::from(7)
+            - y8 / Decimal::from(8)
+            + y9 / Decimal::from(9)
+            - y10 / Decimal::from(10)
     } else {
         // For larger values, use iterative reduction
         // ln(x) = 2 * ln(sqrt(x)) if x > 2
@@ -148,14 +158,21 @@ fn ln_approx(x: Decimal) -> Decimal {
     }
 }
 
-/// Exponential approximation using Taylor series.
+/// Exponential approximation using Taylor series (12 terms).
 fn exp_approx(x: Decimal) -> Decimal {
-    // e^x ≈ 1 + x + x^2/2! + x^3/3! + x^4/4! + ...
+    // e^x ≈ 1 + x + x^2/2! + x^3/3! + ...
+    // 12 terms gives <0.01% error for |x| < 3
     let x2 = x * x;
     let x3 = x2 * x;
     let x4 = x3 * x;
     let x5 = x4 * x;
     let x6 = x5 * x;
+    let x7 = x6 * x;
+    let x8 = x7 * x;
+    let x9 = x8 * x;
+    let x10 = x9 * x;
+    let x11 = x10 * x;
+    let x12 = x11 * x;
 
     Decimal::ONE
         + x
@@ -164,6 +181,12 @@ fn exp_approx(x: Decimal) -> Decimal {
         + x4 / Decimal::from(24)
         + x5 / Decimal::from(120)
         + x6 / Decimal::from(720)
+        + x7 / Decimal::from(5040)
+        + x8 / Decimal::from(40320)
+        + x9 / Decimal::from(362880)
+        + x10 / Decimal::from(3628800)
+        + x11 / Decimal::from(39916800)
+        + x12 / Decimal::from(479001600)
 }
 
 use crate::math::decimal_sqrt;
