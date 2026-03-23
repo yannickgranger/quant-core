@@ -113,7 +113,7 @@ impl Indicator for StdDev {
 }
 
 /// Compute square root of a Decimal using Newton-Raphson method.
-fn decimal_sqrt(n: Decimal) -> Decimal {
+pub(crate) fn decimal_sqrt(n: Decimal) -> Decimal {
     if n.is_zero() {
         return Decimal::ZERO;
     }
