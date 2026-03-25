@@ -8,6 +8,8 @@ use std::fmt;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
+use crate::Fraction;
+
 /// A percentage value validated to the range [0, 100].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Percentage(Decimal);
@@ -44,9 +46,36 @@ impl Percentage {
         self.0
     }
 
-    /// Convert to a fraction in [0.0, 1.0].
+    /// Convert to a fraction in [0.0, 1.0] (raw Decimal).
     pub fn as_fraction(&self) -> Decimal {
         self.0 / Decimal::from(100)
+    }
+
+    /// Convert to a validated [`Fraction`] value.
+    pub fn to_fraction(&self) -> Fraction {
+        // Safety: Percentage is [0, 100], so / 100 is always [0, 1].
+        Fraction(self.0 / Decimal::from(100))
+    }
+
+    /// Returns `true` if this value looks like it was passed as a fraction (0-1)
+    /// instead of a percentage (0-100).
+    ///
+    /// Values < 1.0 are suspiciously small for most percentage use cases
+    /// (stop loss, margin requirement, risk limit).
+    ///
+    /// # Example
+    /// ```
+    /// use rust_decimal_macros::dec;
+    /// use quant_primitives::Percentage;
+    ///
+    /// let pct = Percentage::new(dec!(0.05)).unwrap();
+    /// assert!(pct.is_likely_fraction()); // 0.05% is suspicious — caller probably meant 5%
+    ///
+    /// let normal = Percentage::new(dec!(5)).unwrap();
+    /// assert!(!normal.is_likely_fraction()); // 5% is plausible
+    /// ```
+    pub fn is_likely_fraction(&self) -> bool {
+        self.0 > Decimal::ZERO && self.0 < Decimal::ONE
     }
 
     /// The zero percentage.
