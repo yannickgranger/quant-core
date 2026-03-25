@@ -21,17 +21,21 @@
 //! - [`Currency`] — currency code (e.g., USD, BTC)
 //! - [`PositionConfig`] — position sizing rules
 
+mod bps;
 mod candle;
 pub mod crypto_classifier;
 mod currency;
+mod fraction;
 mod interval;
 mod percentage;
 mod position_config;
 mod symbol;
 pub mod taxonomy;
 
+pub use bps::{Bps, BpsError};
 pub use candle::{Candle, CandleError, CandleQuality, CandleRange, VolumeSource};
 pub use currency::Currency;
+pub use fraction::{Fraction, FractionError};
 pub use interval::{interval_duration, Interval, IntervalError};
 pub use percentage::{Percentage, PercentageError};
 pub use position_config::{PositionConfig, PositionConfigError};
