@@ -251,17 +251,7 @@ impl KalmanFilter {
                 let gain_clamped = clamp_decimal(k0, Decimal::ZERO, Decimal::ONE);
                 gains.push((ts, gain_clamped));
 
-                // Normalized innovation = innovation / sqrt(empirical_var)
-                let norm_innov = if empirical_var > Decimal::ZERO {
-                    let sqrt_v = decimal_sqrt(empirical_var);
-                    if sqrt_v > Decimal::ZERO {
-                        decimal_div(innovation, sqrt_v)
-                    } else {
-                        Decimal::ZERO
-                    }
-                } else {
-                    Decimal::ZERO
-                };
+                let norm_innov = normalized_innovation(innovation, empirical_var);
                 norm_innovs.push((ts, norm_innov));
             }
         }
@@ -274,6 +264,20 @@ impl KalmanFilter {
             normalized_innovation: Series::new(norm_innovs),
         })
     }
+}
+
+/// Compute normalized innovation: innovation / sqrt(empirical_var).
+///
+/// Returns ZERO if the variance is non-positive or its square root is zero.
+fn normalized_innovation(innovation: Decimal, empirical_var: Decimal) -> Decimal {
+    if empirical_var <= Decimal::ZERO {
+        return Decimal::ZERO;
+    }
+    let sqrt_v = decimal_sqrt(empirical_var);
+    if sqrt_v <= Decimal::ZERO {
+        return Decimal::ZERO;
+    }
+    decimal_div(innovation, sqrt_v)
 }
 
 /// Safe decimal division — returns ZERO on divide-by-zero.
