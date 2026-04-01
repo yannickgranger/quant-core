@@ -196,21 +196,9 @@ impl KalmanFilter {
             let level_pred = level + slope;
             let slope_pred = slope;
 
-            // P_pred = F * P * F' + Q
-            // F = [[1,1],[0,1]], F' = [[1,0],[1,1]]
-            // F*P = [[p00+p10, p01+p11],[p10, p11]]
-            // (F*P)*F' = [[(p00+p10)+(p01+p11), p01+p11],[p10+p11, p11]]
-            let pp00 = p00 + p10 + p01 + p11 + self.q_level;
-            let pp01 = p01 + p11;
-            let pp10 = p10 + p11;
-            let pp11 = p11 + self.q_slope;
-
-            // --- Innovation ---
+            // --- Innovation (computed before P_pred to drive adaptive Q) ---
             // y = z - H * x_pred = z - level_pred  (H = [1, 0])
             let innovation = z - level_pred;
-
-            // S = H * P_pred * H' + R = pp00 + R (model-based, used for gain)
-            let s = pp00 + self.r_obs;
 
             // Empirical innovation variance (EWMA of innovation²)
             // This is data-dependent and serves as the regime detector.
@@ -220,6 +208,25 @@ impl KalmanFilter {
             } else {
                 empirical_var = one_minus_alpha * empirical_var + alpha * innov_sq;
             }
+
+            // Adaptive Q: scale process noise by innovation surprise ratio
+            // (Kang 2026). When innovations are large relative to baseline R,
+            // process noise inflates → P_pred grows → gain increases.
+            let surprise = Decimal::ONE + decimal_div(empirical_var, self.r_obs);
+            let q_level_t = self.q_level * surprise;
+            let q_slope_t = self.q_slope * surprise;
+
+            // P_pred = F * P * F' + Q_t
+            // F = [[1,1],[0,1]], F' = [[1,0],[1,1]]
+            // F*P = [[p00+p10, p01+p11],[p10, p11]]
+            // (F*P)*F' = [[(p00+p10)+(p01+p11), p01+p11],[p10+p11, p11]]
+            let pp00 = p00 + p10 + p01 + p11 + q_level_t;
+            let pp01 = p01 + p11;
+            let pp10 = p10 + p11;
+            let pp11 = p11 + q_slope_t;
+
+            // S = H * P_pred * H' + R = pp00 + R
+            let s = pp00 + self.r_obs;
 
             // --- Kalman gain ---
             // K = P_pred * H' / S = [pp00/S, pp10/S]

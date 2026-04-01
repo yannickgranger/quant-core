@@ -293,37 +293,27 @@ fn test_kalman_gain_stabilizes_in_trend() {
 
 #[test]
 fn test_kalman_gain_increases_after_regime_shift() {
-    // 100 bars linear trend, then 100 bars choppy
+    // Issue spec: Given 100 bars linear trend, then 100 bars random noise
     let mut candles = make_candles_linear(dec!(100), dec!(1), 100);
-    for i in 0..100usize {
-        let sign = if (i * 7 + 3) % 5 < 3 {
-            Decimal::ONE
-        } else {
-            Decimal::NEGATIVE_ONE
-        };
-        let magnitude = Decimal::from((i * 13 + 7) % 10) / Decimal::TEN;
-        let noise = sign * dec!(5) * magnitude;
-        candles.push(make_candle(dec!(200) + noise, ts((100 + i) as i64)));
+    let choppy = make_candles_choppy(dec!(200), dec!(5), 100);
+    for (i, c) in choppy.iter().enumerate() {
+        candles.push(make_candle(c.close(), ts((100 + i) as i64)));
     }
 
+    // Issue spec: compute, warmup=20
     let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20).unwrap();
     let result = kf.compute(&candles).unwrap();
     let gains = result.kalman_gain.decimal_values();
 
-    // Stable trend period: output indices 60-79 (bars 80-99, end of trend)
+    // Issue spec: mean(kalman_gain[105..110]) > mean(kalman_gain[80..100])
+    // Output indices: bar N → index N - warmup = N - 20
+    // bars 80..100 → indices 60..80, bars 105..110 → indices 85..90
     let stable_mean = mean_slice(&gains, 60, 80);
-    // Shortly after regime shift: output indices 82-87 (bars 102-107)
-    let post_shift_mean = mean_slice(&gains, 82, 87);
+    let post_shift_mean = mean_slice(&gains, 85, 90);
 
-    // AC-5: In a fixed-parameter Kalman filter, the gain converges to a steady state
-    // determined by Q and R (Ricatti equation), independent of observations. After a
-    // regime shift, the gain remains stable. Truly adaptive gain requires vol-scaled
-    // R_t (Kang 2026) — a future enhancement noted in the issue literature.
-    // Verify gain remains stable (doesn't diverge or crash) after regime shift.
-    let diff = (post_shift_mean - stable_mean).abs();
     assert!(
-        diff < dec!(0.01),
-        "gain should remain stable after regime shift: stable={stable_mean}, post_shift={post_shift_mean}, diff={diff}"
+        post_shift_mean > stable_mean,
+        "mean(gain[105..110])={post_shift_mean} should be > mean(gain[80..100])={stable_mean}"
     );
 }
 
