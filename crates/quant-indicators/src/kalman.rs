@@ -71,7 +71,7 @@ impl KalmanResult {
 ///     let price = dec!(100) + rust_decimal::Decimal::from(i);
 ///     Candle::new(price, price, price, price, dec!(1000), ts).unwrap()
 /// }).collect();
-/// let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20).unwrap();
+/// let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 20).unwrap();
 /// let result = kf.compute(&candles).unwrap();
 /// assert_eq!(result.len(), 80); // 100 - 20
 /// ```
@@ -81,6 +81,7 @@ pub struct KalmanFilter {
     q_slope: Decimal,
     r_obs: Decimal,
     warmup: usize,
+    eiv_window: usize,
     name: String,
 }
 
@@ -93,15 +94,18 @@ impl KalmanFilter {
     /// * `q_slope` — process noise for slope state (must be > 0)
     /// * `r_obs` — measurement noise (must be > 0)
     /// * `warmup` — bars consumed before output starts (must be ≥ 1)
+    /// * `eiv_window` — rolling window size for empirical innovation variance (must be ≥ 2)
     ///
     /// # Errors
     ///
-    /// Returns `InvalidParameter` if any noise parameter is ≤ 0 or warmup is 0.
+    /// Returns `InvalidParameter` if any noise parameter is ≤ 0, warmup is 0, or
+    /// `eiv_window` is less than 2.
     pub fn new(
         q_level: Decimal,
         q_slope: Decimal,
         r_obs: Decimal,
         warmup: usize,
+        eiv_window: usize,
     ) -> Result<Self, IndicatorError> {
         if q_level <= Decimal::ZERO {
             return Err(IndicatorError::InvalidParameter {
@@ -123,13 +127,22 @@ impl KalmanFilter {
                 message: "warmup must be >= 1".to_string(),
             });
         }
+        if eiv_window < 2 {
+            return Err(IndicatorError::InvalidParameter {
+                message: "eiv_window must be >= 2".to_string(),
+            });
+        }
 
         Ok(Self {
             q_level,
             q_slope,
             r_obs,
             warmup,
-            name: format!("Kalman({},{},{},{})", q_level, q_slope, r_obs, warmup),
+            eiv_window,
+            name: format!(
+                "Kalman({},{},{},{},{})",
+                q_level, q_slope, r_obs, warmup, eiv_window
+            ),
         })
     }
 
@@ -182,11 +195,10 @@ impl KalmanFilter {
         let mut gains = Vec::with_capacity(out_len);
         let mut norm_innovs = Vec::with_capacity(out_len);
 
-        // EWMA decay for empirical innovation variance.
-        // alpha = 2 / (warmup + 1) — same convention as EMA.
-        let alpha = Decimal::TWO / (Decimal::from(self.warmup as u64) + Decimal::ONE);
-        let one_minus_alpha = Decimal::ONE - alpha;
-        let mut empirical_var = Decimal::ZERO;
+        // Ring buffer for rolling innovation variance over eiv_window bars.
+        let mut innov_ring: std::collections::VecDeque<Decimal> =
+            std::collections::VecDeque::with_capacity(self.eiv_window);
+        let mut empirical_var;
 
         for (i, candle) in candles.iter().enumerate() {
             let z = candle.close();
@@ -200,14 +212,14 @@ impl KalmanFilter {
             // y = z - H * x_pred = z - level_pred  (H = [1, 0])
             let innovation = z - level_pred;
 
-            // Empirical innovation variance (EWMA of innovation²)
-            // This is data-dependent and serves as the regime detector.
-            let innov_sq = innovation * innovation;
-            if i == 0 {
-                empirical_var = innov_sq;
-            } else {
-                empirical_var = one_minus_alpha * empirical_var + alpha * innov_sq;
+            // Rolling innovation variance over eiv_window bars.
+            // Maintains a ring buffer of raw innovations and computes
+            // variance = mean(v²) - mean(v)² over the window.
+            innov_ring.push_back(innovation);
+            if innov_ring.len() > self.eiv_window {
+                innov_ring.pop_front();
             }
+            empirical_var = rolling_variance(&innov_ring);
 
             // Adaptive Q: scale process noise by innovation surprise ratio
             // (Kang 2026). When innovations are large relative to baseline R,
@@ -270,6 +282,26 @@ impl KalmanFilter {
             kalman_gain: Series::new(gains),
             normalized_innovation: Series::new(norm_innovs),
         })
+    }
+}
+
+/// Rolling variance of values in a `VecDeque`: `mean(v²) - mean(v)²`.
+///
+/// Returns `ZERO` when the buffer has fewer than 2 elements.
+fn rolling_variance(buf: &std::collections::VecDeque<Decimal>) -> Decimal {
+    if buf.len() < 2 {
+        return Decimal::ZERO;
+    }
+    let n = Decimal::from(buf.len() as u64);
+    let sum: Decimal = buf.iter().copied().sum();
+    let sum_sq: Decimal = buf.iter().map(|v| *v * *v).sum();
+    let mean = sum / n;
+    let var = sum_sq / n - mean * mean;
+    // Clamp to zero in case of floating-point drift
+    if var < Decimal::ZERO {
+        Decimal::ZERO
+    } else {
+        var
     }
 }
 

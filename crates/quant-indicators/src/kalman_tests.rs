@@ -47,13 +47,13 @@ fn make_candles_choppy(
 
 #[test]
 fn test_kalman_warmup_period_matches_config() {
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 42).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 42, 20).unwrap();
     assert_eq!(kf.warmup_period(), 42);
 }
 
 #[test]
 fn test_kalman_invalid_params_zero_q_level() {
-    let result = KalmanFilter::new(dec!(0), dec!(0.01), dec!(1), 50);
+    let result = KalmanFilter::new(dec!(0), dec!(0.01), dec!(1), 50, 20);
     assert!(matches!(
         result,
         Err(IndicatorError::InvalidParameter { .. })
@@ -67,7 +67,7 @@ fn test_kalman_invalid_params_zero_q_level() {
 
 #[test]
 fn test_kalman_invalid_params_negative_q_slope() {
-    let result = KalmanFilter::new(dec!(0.01), dec!(-0.01), dec!(1), 50);
+    let result = KalmanFilter::new(dec!(0.01), dec!(-0.01), dec!(1), 50, 20);
     assert!(matches!(
         result,
         Err(IndicatorError::InvalidParameter { .. })
@@ -76,7 +76,7 @@ fn test_kalman_invalid_params_negative_q_slope() {
 
 #[test]
 fn test_kalman_invalid_params_zero_r_obs() {
-    let result = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(0), 50);
+    let result = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(0), 50, 20);
     assert!(matches!(
         result,
         Err(IndicatorError::InvalidParameter { .. })
@@ -87,7 +87,7 @@ fn test_kalman_invalid_params_zero_r_obs() {
 
 #[test]
 fn test_kalman_invalid_params_zero_warmup() {
-    let result = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 0);
+    let result = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 0, 20);
     assert!(matches!(
         result,
         Err(IndicatorError::InvalidParameter { .. })
@@ -97,7 +97,7 @@ fn test_kalman_invalid_params_zero_warmup() {
 #[test]
 fn test_kalman_output_lengths_match() {
     let candles = make_candles_linear(dec!(100), dec!(1), 100);
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 20).unwrap();
     let result = kf.compute(&candles).unwrap();
 
     let expected_len = 80; // 100 - 20
@@ -114,7 +114,7 @@ fn test_kalman_output_lengths_match() {
 #[test]
 fn test_kalman_insufficient_data_error() {
     let candles = make_candles_constant(dec!(50), 10);
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 50).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 50, 20).unwrap();
     let result = kf.compute(&candles);
     assert!(matches!(
         result,
@@ -125,7 +125,7 @@ fn test_kalman_insufficient_data_error() {
 #[test]
 fn test_kalman_exact_warmup_plus_one_produces_one_value() {
     let candles = make_candles_constant(dec!(50), 21);
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 20).unwrap();
     let result = kf.compute(&candles).unwrap();
     assert_eq!(result.len(), 1);
 }
@@ -135,7 +135,7 @@ fn test_kalman_exact_warmup_plus_one_produces_one_value() {
 #[test]
 fn test_kalman_constant_price_level_converges() {
     let candles = make_candles_constant(dec!(50), 100);
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 20).unwrap();
     let result = kf.compute(&candles).unwrap();
 
     for (_, val) in result.level.values() {
@@ -150,7 +150,7 @@ fn test_kalman_constant_price_level_converges() {
 #[test]
 fn test_kalman_linear_trend_positive_slope() {
     let candles = make_candles_linear(dec!(100), dec!(1), 100);
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 20).unwrap();
     let result = kf.compute(&candles).unwrap();
 
     for (_, val) in result.slope.values() {
@@ -164,7 +164,7 @@ fn test_kalman_linear_trend_positive_slope() {
 #[test]
 fn test_kalman_linear_trend_level_tracks() {
     let candles = make_candles_linear(dec!(100), dec!(1), 100);
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 20).unwrap();
     let result = kf.compute(&candles).unwrap();
 
     let price_range = dec!(99); // 100 to 199
@@ -185,7 +185,7 @@ fn test_kalman_linear_trend_level_tracks() {
 #[test]
 fn test_kalman_innovation_variance_trending_low() {
     let candles = make_candles_linear(dec!(100), dec!(1), 200);
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 50).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 50, 20).unwrap();
     let result = kf.compute(&candles).unwrap();
 
     let values = result.innovation_variance.decimal_values();
@@ -209,7 +209,7 @@ fn test_kalman_innovation_variance_choppy_high() {
     let trending = make_candles_linear(dec!(100), dec!(1), 200);
     let choppy = make_candles_choppy(dec!(100), dec!(5), 200);
 
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 50).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 50, 20).unwrap();
     let trend_result = kf.compute(&trending).unwrap();
     let choppy_result = kf.compute(&choppy).unwrap();
 
@@ -230,7 +230,7 @@ fn test_kalman_normalized_innovation_regime_separation() {
     let trending = make_candles_linear(dec!(100), dec!(1), 200);
     let choppy = make_candles_choppy(dec!(100), dec!(5), 200);
 
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 50).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 50, 20).unwrap();
     let trend_result = kf.compute(&trending).unwrap();
     let choppy_result = kf.compute(&choppy).unwrap();
 
@@ -255,7 +255,7 @@ fn test_kalman_normalized_innovation_regime_separation() {
 #[test]
 fn test_kalman_gain_bounded() {
     let candles = make_candles_choppy(dec!(100), dec!(5), 200);
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 20).unwrap();
     let result = kf.compute(&candles).unwrap();
 
     for (_, val) in result.kalman_gain.values() {
@@ -269,7 +269,7 @@ fn test_kalman_gain_bounded() {
 #[test]
 fn test_kalman_gain_stabilizes_in_trend() {
     let candles = make_candles_linear(dec!(100), dec!(1), 200);
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 20).unwrap();
     let result = kf.compute(&candles).unwrap();
 
     let gains = result.kalman_gain.decimal_values();
@@ -301,7 +301,7 @@ fn test_kalman_gain_increases_after_regime_shift() {
     }
 
     // Issue spec: compute, warmup=20
-    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20).unwrap();
+    let kf = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 20).unwrap();
     let result = kf.compute(&candles).unwrap();
     let gains = result.kalman_gain.decimal_values();
 
@@ -314,6 +314,73 @@ fn test_kalman_gain_increases_after_regime_shift() {
     assert!(
         post_shift_mean > stable_mean,
         "mean(gain[105..110])={post_shift_mean} should be > mean(gain[80..100])={stable_mean}"
+    );
+}
+
+// ============ AC-6: eiv_window parameter ============
+
+#[test]
+fn test_eiv_window_below_2_rejected() {
+    let result = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 1);
+    assert!(matches!(
+        result,
+        Err(IndicatorError::InvalidParameter { .. })
+    ));
+    let msg = result.unwrap_err().to_string();
+    assert!(
+        msg.contains("eiv_window"),
+        "error should mention eiv_window: {msg}"
+    );
+}
+
+#[test]
+fn test_eiv_window_changes_output() {
+    // Two KalmanFilters with different eiv_window must produce different innovation_variance.
+    let candles = make_candles_choppy(dec!(100), dec!(5), 200);
+
+    let kf_short = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 10).unwrap();
+    let kf_long = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 50).unwrap();
+
+    let result_short = kf_short.compute(&candles).unwrap();
+    let result_long = kf_long.compute(&candles).unwrap();
+
+    let vars_short = result_short.innovation_variance.decimal_values();
+    let vars_long = result_long.innovation_variance.decimal_values();
+
+    // At least some values must differ between the two windows.
+    let differs = vars_short.iter().zip(vars_long.iter()).any(|(a, b)| a != b);
+    assert!(
+        differs,
+        "different eiv_window values must produce different innovation_variance series"
+    );
+}
+
+#[test]
+fn test_eiv_window_shorter_detects_regime_shift_faster() {
+    // Linear candles then choppy candles — regime shift at bar 100.
+    let mut candles = make_candles_linear(dec!(100), dec!(1), 100);
+    let choppy = make_candles_choppy(dec!(200), dec!(5), 100);
+    for (i, c) in choppy.iter().enumerate() {
+        candles.push(make_candle(c.close(), ts((100 + i) as i64)));
+    }
+
+    let kf_short = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 10).unwrap();
+    let kf_long = KalmanFilter::new(dec!(0.01), dec!(0.001), dec!(1), 20, 50).unwrap();
+
+    let result_short = kf_short.compute(&candles).unwrap();
+    let result_long = kf_long.compute(&candles).unwrap();
+
+    let vars_short = result_short.innovation_variance.decimal_values();
+    let vars_long = result_long.innovation_variance.decimal_values();
+
+    // Near the regime shift (output index ~85-90 = bars 105-110),
+    // the shorter window should show higher EIV because it reacts faster.
+    let short_near_shift = mean_slice(&vars_short, 85, 95);
+    let long_near_shift = mean_slice(&vars_long, 85, 95);
+
+    assert!(
+        short_near_shift > long_near_shift,
+        "eiv_window=10 near shift ({short_near_shift}) should be > eiv_window=50 ({long_near_shift})"
     );
 }
 
