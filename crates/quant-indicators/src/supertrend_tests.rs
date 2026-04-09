@@ -350,7 +350,11 @@ fn known_good_reference_series() {
     assert_eq!(vals[2], dec!(1), "Bar 5: uptrend holds through pullback");
 
     // Bar 6: close(85) < ratcheted lower band (~90.3) → flips to downtrend
-    assert_eq!(vals[3], dec!(-1), "Bar 6: downtrend after close drops below lower band");
+    assert_eq!(
+        vals[3],
+        dec!(-1),
+        "Bar 6: downtrend after close drops below lower band"
+    );
 }
 
 /// Deterministic replay: identical inputs always produce identical output.
@@ -407,13 +411,20 @@ fn band_ratchet_invariant() {
         let basic_upper = mid_i + mult * atr_vals[i];
         let basic_lower = mid_i - mult * atr_vals[i];
 
-        let (new_lower, new_upper) =
-            ratchet_bands(basic_lower, basic_upper, prev_lower, prev_upper, candles[i - 1].close());
+        let (new_lower, new_upper) = ratchet_bands(
+            basic_lower,
+            basic_upper,
+            prev_lower,
+            prev_upper,
+            candles[i - 1].close(),
+        );
 
         assert!(
             new_lower >= prev_lower,
             "Bar {}: lower band decreased from {} to {} (ratchet violated)",
-            i, prev_lower, new_lower,
+            i,
+            prev_lower,
+            new_lower,
         );
         let _ = new_upper; // upper band direction not constrained in uptrend
 
