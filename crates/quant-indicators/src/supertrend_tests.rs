@@ -373,3 +373,59 @@ fn deterministic_replay() {
         "Identical inputs must produce identical outputs"
     );
 }
+
+/// Band ratchet invariant: lower band can only increase during uptrend.
+///
+/// We verify this by computing Supertrend on a rising series and checking
+/// that the ratchet_bands helper never produces a lower band below the
+/// previous lower band (when prev_close is above it).
+#[test]
+fn band_ratchet_invariant() {
+    use super::{ratchet_bands, smoothed_atr};
+
+    let candles: Vec<_> = (0..20)
+        .map(|i| {
+            let base = Decimal::from(100 + i * 2);
+            candle(i, base, base + dec!(5), base - dec!(3), base + dec!(3))
+        })
+        .collect();
+
+    let period = 5;
+    let mult = dec!(2);
+    let two = Decimal::from(2);
+    let atr_vals = smoothed_atr(&candles, period);
+
+    let start = period;
+    let mid = (candles[start].high() + candles[start].low()) / two;
+    let mut prev_lower = mid - mult * atr_vals[start];
+    let mut prev_upper = mid + mult * atr_vals[start];
+
+    // All closes are above the lower band in this rising series,
+    // so lower band should monotonically increase (ratchet up).
+    for i in (start + 1)..candles.len() {
+        let mid_i = (candles[i].high() + candles[i].low()) / two;
+        let basic_upper = mid_i + mult * atr_vals[i];
+        let basic_lower = mid_i - mult * atr_vals[i];
+
+        let (new_lower, new_upper) =
+            ratchet_bands(basic_lower, basic_upper, prev_lower, prev_upper, candles[i - 1].close());
+
+        assert!(
+            new_lower >= prev_lower,
+            "Bar {}: lower band decreased from {} to {} (ratchet violated)",
+            i, prev_lower, new_lower,
+        );
+        let _ = new_upper; // upper band direction not constrained in uptrend
+
+        prev_lower = new_lower;
+        prev_upper = new_upper;
+    }
+}
+
+/// Accessor consistency: atr_period() and multiplier() return constructor args.
+#[test]
+fn accessor_roundtrip() {
+    let st = Supertrend::new(14, dec!(3.5)).unwrap();
+    assert_eq!(st.atr_period(), 14);
+    assert_eq!(st.multiplier(), dec!(3.5));
+}
