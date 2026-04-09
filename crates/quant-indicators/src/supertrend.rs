@@ -104,13 +104,65 @@ impl Supertrend {
     }
 }
 
+/// Compute smoothed ATR series from candles using Wilder's method.
+fn smoothed_atr(candles: &[Candle], period: usize) -> Vec<Decimal> {
+    let period_dec = Decimal::from(period as u64);
+    let mut true_ranges = Vec::with_capacity(candles.len());
+    true_ranges.push(candles[0].high() - candles[0].low());
+    for i in 1..candles.len() {
+        true_ranges.push(true_range(&candles[i], candles[i - 1].close()));
+    }
+
+    let initial_sum: Decimal = true_ranges[..period].iter().sum();
+    let mut atr = initial_sum / period_dec;
+
+    let mut atr_values = Vec::with_capacity(candles.len());
+    for _ in 0..period {
+        atr_values.push(atr);
+    }
+    for tr in true_ranges.iter().skip(period) {
+        atr = (atr * (period_dec - Decimal::ONE) + *tr) / period_dec;
+        atr_values.push(atr);
+    }
+    atr_values
+}
+
+/// Ratchet bands: lower can only rise, upper can only fall (within a trend).
+fn ratchet_bands(
+    basic_lower: Decimal,
+    basic_upper: Decimal,
+    prev_lower: Decimal,
+    prev_upper: Decimal,
+    prev_close: Decimal,
+) -> (Decimal, Decimal) {
+    let lower = if basic_lower > prev_lower || prev_close < prev_lower {
+        basic_lower
+    } else {
+        prev_lower
+    };
+    let upper = if basic_upper < prev_upper || prev_close > prev_upper {
+        basic_upper
+    } else {
+        prev_upper
+    };
+    (lower, upper)
+}
+
+/// Determine new direction based on close vs bands.
+fn flip_direction(direction: Decimal, close: Decimal, lower: Decimal, upper: Decimal) -> Decimal {
+    if direction == Decimal::ONE {
+        if close < lower { -Decimal::ONE } else { Decimal::ONE }
+    } else {
+        if close > upper { Decimal::ONE } else { -Decimal::ONE }
+    }
+}
+
 impl Indicator for Supertrend {
     fn name(&self) -> &str {
         &self.name
     }
 
     fn warmup_period(&self) -> usize {
-        // ATR needs period + 1 candles; Supertrend starts from the first ATR value
         self.atr_period + 1
     }
 
@@ -124,47 +176,19 @@ impl Indicator for Supertrend {
         }
 
         let two = Decimal::from(2);
-        let period_dec = Decimal::from(self.atr_period as u64);
+        let atr_values = smoothed_atr(candles, self.atr_period);
 
-        // ── Step 1: Compute ATR series (smoothed) ──────────────────────
-        let mut atr_values = Vec::with_capacity(candles.len());
-        // Seed: first TR = high - low (no previous close)
-        let mut true_ranges = Vec::with_capacity(candles.len());
-        true_ranges.push(candles[0].high() - candles[0].low());
-        for i in 1..candles.len() {
-            true_ranges.push(true_range(&candles[i], candles[i - 1].close()));
-        }
-
-        // Initial ATR = simple average of first `period` TRs
-        let initial_sum: Decimal = true_ranges[..self.atr_period].iter().sum();
-        let mut atr = initial_sum / period_dec;
-
-        // Pad ATR values for indices 0..period-1 with the initial ATR
-        for _ in 0..self.atr_period {
-            atr_values.push(atr);
-        }
-
-        // Smoothed ATR from index `period` onward
-        for tr in true_ranges.iter().skip(self.atr_period) {
-            atr = (atr * (period_dec - Decimal::ONE) + *tr) / period_dec;
-            atr_values.push(atr);
-        }
-
-        // ── Step 2: Compute Supertrend ─────────────────────────────────
-        let start = self.atr_period; // first index with valid ATR
+        let start = self.atr_period;
         let mut values = Vec::with_capacity(candles.len() - start);
 
-        // Basic bands at first valid index
         let mid = (candles[start].high() + candles[start].low()) / two;
         let mut final_upper = mid + self.multiplier * atr_values[start];
         let mut final_lower = mid - self.multiplier * atr_values[start];
-        // Initial direction: uptrend if close > mid
         let mut direction: Decimal = if candles[start].close() > mid {
             Decimal::ONE
         } else {
             -Decimal::ONE
         };
-
         values.push((candles[start].timestamp(), direction));
 
         for i in (start + 1)..candles.len() {
@@ -172,39 +196,12 @@ impl Indicator for Supertrend {
             let basic_upper = mid_i + self.multiplier * atr_values[i];
             let basic_lower = mid_i - self.multiplier * atr_values[i];
 
-            // Ratchet: lower band can only rise; upper band can only fall
-            let new_lower = if basic_lower > final_lower || candles[i - 1].close() < final_lower {
-                basic_lower
-            } else {
-                final_lower
-            };
-
-            let new_upper = if basic_upper < final_upper || candles[i - 1].close() > final_upper {
-                basic_upper
-            } else {
-                final_upper
-            };
-
-            // Direction flip
-            let new_direction = if direction == Decimal::ONE {
-                // Was uptrend — flip to downtrend if close < lower band
-                if candles[i].close() < new_lower {
-                    -Decimal::ONE
-                } else {
-                    Decimal::ONE
-                }
-            } else {
-                // Was downtrend — flip to uptrend if close > upper band
-                if candles[i].close() > new_upper {
-                    Decimal::ONE
-                } else {
-                    -Decimal::ONE
-                }
-            };
-
+            let (new_lower, new_upper) = ratchet_bands(
+                basic_lower, basic_upper, final_lower, final_upper, candles[i - 1].close(),
+            );
+            direction = flip_direction(direction, candles[i].close(), new_lower, new_upper);
             final_upper = new_upper;
             final_lower = new_lower;
-            direction = new_direction;
 
             values.push((candles[i].timestamp(), direction));
         }

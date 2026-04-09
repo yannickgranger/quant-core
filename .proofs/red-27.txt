@@ -1,0 +1,23 @@
+   Compiling quant-indicators v0.4.0 (/var/mnt/workspaces/quant-core/.claude/worktrees/work-27-supertrend/crates/quant-indicators)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.01s
+     Running unittests src/lib.rs (target/debug/deps/quant_indicators-d1693ead6a8c1dfb)
+
+running 15 tests
+test supertrend::tests::downtrend_detected_in_falling_series ... ok
+test supertrend::tests::deterministic_replay ... ok
+test supertrend::tests::insufficient_data ... ok
+test supertrend::tests::holds_through_minor_pullback ... ok
+test supertrend::tests::known_good_reference_series ... ok
+test supertrend::tests::new_rejects_negative_multiplier ... ok
+test supertrend::tests::name_includes_params ... ok
+test supertrend::tests::new_rejects_zero_multiplier ... ok
+test supertrend::tests::multiplier_affects_sensitivity ... ok
+test supertrend::tests::new_rejects_zero_period ... ok
+test supertrend::tests::output_length_is_candles_minus_atr_period ... ok
+test supertrend::tests::output_values_are_only_plus_or_minus_one ... ok
+test supertrend::tests::trend_flip_on_decisive_move ... ok
+test supertrend::tests::warmup_period_is_atr_period_plus_one ... ok
+test supertrend::tests::uptrend_detected_in_rising_series ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 219 filtered out; finished in 0.00s
+
