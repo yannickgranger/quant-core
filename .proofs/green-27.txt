@@ -1,0 +1,264 @@
+   Compiling quant-indicators v0.4.0 (/var/mnt/workspaces/quant-core/.claude/worktrees/work-27-supertrend/crates/quant-indicators)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running unittests src/lib.rs (target/debug/deps/quant_indicators-d1693ead6a8c1dfb)
+
+running 236 tests
+test atr::tests::atr_insufficient_data ... ok
+test atr::tests::atr_always_positive ... ok
+test atr::tests::atr_measures_volatility ... ok
+test atr::tests::atr_warmup_period ... ok
+test atr::tests::atr_name ... ok
+test atr::tests::true_range_basic ... ok
+test atr::tests::atr_period_zero ... ok
+test bollinger::tests::bollinger_constant_prices_zero_width ... ok
+test bollinger::tests::bollinger_basic ... ok
+test bollinger::tests::bollinger_insufficient_data ... ok
+test bollinger::tests::bollinger_name ... ok
+test bollinger::tests::bollinger_negative_multiplier ... ok
+test bollinger::tests::bollinger_period_zero ... ok
+test bollinger::tests::bollinger_standard ... ok
+test bollinger::tests::bollinger_warmup ... ok
+test bollinger::tests::bollinger_symmetric_bands ... ok
+test bollinger::tests::bollinger_zero_multiplier ... ok
+test close::tests::empty_candles_returns_error ... ok
+test close::tests::name_is_close ... ok
+test close::tests::preserves_timestamps ... ok
+test close::tests::returns_close_prices ... ok
+test close::tests::warmup_is_one ... ok
+test combinators::tests::diff_basic ... ok
+test combinators::tests::diff_name ... ok
+test combinators::tests::diff_flat_zero ... ok
+test combinators::tests::diff_warmup ... ok
+test combinators::tests::lag_basic ... ok
+test combinators::tests::lag_name ... ok
+test combinators::tests::lag_period_zero ... ok
+test combinators::tests::lag_warmup ... ok
+test combinators::tests::ratio_division_by_zero ... ok
+test combinators::tests::ratio_equal_indicators ... ok
+test combinators::tests::ratio_name ... ok
+test combinators::tests::scale_basic ... ok
+test combinators::tests::scale_fractional ... ok
+test combinators::tests::scale_name ... ok
+test combinators::tests::scale_of_diff ... ok
+test combinators::tests::scale_warmup ... ok
+test detrended::tests::name_includes_both_periods ... ok
+test detrended::tests::insufficient_data_returns_error ... ok
+test detrended::tests::new_rejects_invalid_atr_period ... ok
+test detrended::tests::new_rejects_invalid_hma_period ... ok
+test detrended::tests::warmup_period_at_least_atr_warmup ... ok
+test detrended::tests::warmup_period_at_least_hma_warmup ... ok
+test detrended::tests::warmup_period_is_positive ... ok
+test efficiency_ratio::tests::compute_as_indicator_insufficient_data ... ok
+test efficiency_ratio::tests::compute_ratio_insufficient_data ... ok
+test efficiency_ratio::tests::compute_as_indicator_returns_series ... ok
+test efficiency_ratio::tests::constant_price_returns_zero ... ok
+test efficiency_ratio::tests::er_bounded_zero_to_one ... ok
+test efficiency_ratio::tests::exact_boundary_candle_count ... ok
+test efficiency_ratio::tests::lookback_one_two_candles ... ok
+test efficiency_ratio::tests::name_includes_lookback ... ok
+test efficiency_ratio::tests::new_accepts_lookback_one ... ok
+test efficiency_ratio::tests::new_rejects_lookback_zero ... ok
+test efficiency_ratio::tests::oscillating_returns_low_er ... ok
+test detrended::tests::flat_series_produces_zero_oscillator ... ok
+test efficiency_ratio::tests::perfectly_trending_down_returns_one ... ok
+test efficiency_ratio::tests::perfectly_trending_returns_one ... ok
+test efficiency_ratio::tests::warmup_period_is_lookback_plus_one ... ok
+test detrended::tests::series_length_consistent_with_candles ... ok
+test ema::tests::ema_converges_to_constant ... ok
+test ema::tests::ema_faster_than_sma ... ok
+test ema::tests::ema_first_value_is_sma ... ok
+test ema::tests::ema_insufficient_data ... ok
+test ema::tests::ema_multiplier ... ok
+test ema::tests::ema_name ... ok
+test ema::tests::ema_output_length ... ok
+test ema::tests::ema_period_zero ... ok
+test ema::tests::ema_reacts_to_changes ... ok
+test ema::tests::ema_warmup_period ... ok
+test hrp::tests::bisection_preserves_total_weight ... ok
+test hrp::tests::closest_pair_merged_first ... ok
+test hrp::tests::correlation_diagonal_is_one ... ok
+test hrp::tests::decimal_from_f64_normal_value ... ok
+test hrp::tests::correlation_of_identical_series_is_one ... ok
+test hrp::tests::decimal_from_f64_rejects_infinity ... ok
+test hrp::tests::decimal_from_f64_rejects_nan ... ok
+test hrp::tests::distance_from_negative_correlation ... ok
+test hrp::tests::distance_from_perfect_correlation_is_zero ... ok
+test hrp::tests::distance_from_zero_correlation ... ok
+test hrp::tests::distance_matrix_is_symmetric ... ok
+test hrp::tests::equal_variance_bisection_gives_equal_weight ... ok
+test hrp::tests::higher_variance_gets_less_weight ... ok
+test hrp::tests::mean_of_simple_series ... ok
+test hrp::tests::high_correlation_detected ... ok
+test hrp::tests::mean_of_single_value ... ok
+test hrp::tests::single_leg_dendrogram ... ok
+test hrp::tests::two_legs_merge_into_branch ... ok
+test hrp::tests::variance_of_constant_is_zero ... ok
+test hrp::tests::variance_of_simple_series ... ok
+test hull::tests::hull_insufficient_data ... ok
+test hull::tests::hull_name ... ok
+test hull::tests::hull_period_too_small ... ok
+test hurst::tests::estimate_slope_clamps_to_unit_interval ... ok
+test hull::tests::hull_reacts_to_price_jump ... ok
+test hull::tests::hull_responds_to_trend ... ok
+test hurst::tests::estimate_slope_none_with_empty ... ok
+test hurst::tests::estimate_slope_none_with_single_point ... ok
+test hurst::tests::estimate_slope_returns_value_in_0_1 ... ok
+test hurst::tests::hurst_new_rejects_small_window ... ok
+test hurst::tests::hurst_returns_none_for_short_series ... ok
+test hurst::tests::log_returns_basic ... ok
+test hurst::tests::log_returns_empty_input ... ok
+test hurst::tests::log_returns_single_price ... ok
+test hurst::tests::log_returns_skips_zero_denominator ... ok
+test hurst::tests::rescaled_range_none_for_constant_returns ... ok
+test hurst::tests::rescaled_range_none_for_zero_n ... ok
+test hurst::tests::rescaled_range_none_when_n_exceeds_data ... ok
+test hurst::tests::rescaled_range_produces_positive_value ... ok
+test kalman::tests::test_eiv_window_below_2_rejected ... ok
+test hurst::tests::hurst_in_valid_range ... ok
+test kalman::tests::test_kalman_exact_warmup_plus_one_produces_one_value ... ok
+test kalman::tests::test_kalman_invalid_params_negative_q_slope ... ok
+test kalman::tests::test_kalman_invalid_params_zero_warmup ... ok
+test kalman::tests::test_kalman_invalid_params_zero_r_obs ... ok
+test kalman::tests::test_kalman_warmup_period_matches_config ... ok
+test kalman::tests::test_kalman_invalid_params_zero_q_level ... ok
+test kalman::tests::test_kalman_insufficient_data_error ... ok
+test kalman::tests::test_kalman_constant_price_level_converges ... ok
+test ma::tests::ma_type_display_ema ... ok
+test ma::tests::ma_type_display_sma ... ok
+test ma::tests::name_returns_correct_name_for_each_type ... ok
+test ma::tests::new_sma_creates_sma_variant ... ok
+test ma::tests::ma_type_display_hull ... ok
+test ma::tests::new_with_zero_period_returns_error ... ok
+test macd::tests::macd_downtrend_negative ... ok
+test macd::tests::macd_flat_near_zero ... ok
+test macd::tests::macd_invalid_params ... ok
+test macd::tests::macd_name ... ok
+test macd::tests::macd_uptrend_positive ... ok
+test macd::tests::macd_warmup ... ok
+test momentum::tests::momentum_downtrend ... ok
+test momentum::tests::momentum_flat ... ok
+test momentum::tests::momentum_insufficient_data ... ok
+test momentum::tests::momentum_name ... ok
+test ma::tests::ma_type_serde_roundtrip ... ok
+test ma::tests::new_ema_creates_ema_variant ... ok
+test ma::tests::new_hull_creates_hull_variant ... ok
+test ma::tests::to_boxed_returns_working_indicator ... ok
+test momentum::tests::momentum_uptrend ... ok
+test kalman::tests::test_kalman_linear_trend_positive_slope ... ok
+test momentum::tests::momentum_period_zero ... ok
+test rolling_zscore::tests::negative_and_mixed_values ... ok
+test rolling_zscore::tests::new_with_valid_window_succeeds ... ok
+test rolling_zscore::tests::window_0_returns_error ... ok
+test rolling_zscore::tests::rolling_window_slides_correctly ... ok
+test rolling_zscore::tests::window_1_returns_error ... ok
+test rsi::tests::rsi_insufficient_data ... ok
+test rolling_zscore::tests::all_same_values_returns_none ... ok
+test rsi::tests::rsi_name ... ok
+test rsi::tests::rsi_overbought ... ok
+test rsi::tests::rsi_neutral ... ok
+test rsi::tests::rsi_oversold ... ok
+test rsi::tests::rsi_period_zero ... ok
+test rsi::tests::rsi_range ... ok
+test kalman::tests::test_kalman_output_lengths_match ... ok
+test rsi::tests::rsi_warmup_period ... ok
+test series::tests::series_basics ... ok
+test sma::tests::sma_basic ... ok
+test kalman::tests::test_kalman_linear_trend_level_tracks ... ok
+test series::tests::series_decimal_values ... ok
+test sma::tests::sma_period_1 ... ok
+test sma::tests::sma_insufficient_data ... ok
+test sma::tests::sma_period_zero ... ok
+test sma::tests::sma_timestamps_from_last_candle_in_window ... ok
+test stddev::tests::decimal_sqrt_non_perfect ... ok
+test stddev::tests::decimal_sqrt_zero ... ok
+test sma::tests::sma_warmup_period ... ok
+test stddev::tests::stddev_basic ... ok
+test rolling_zscore::tests::window_not_filled_returns_none ... ok
+test stddev::tests::decimal_sqrt_perfect_square ... ok
+test rolling_zscore::tests::known_zscore_1_2_3_4_5_window5 ... ok
+test stddev::tests::stddev_name ... ok
+test stddev::tests::stddev_constant_prices_is_zero ... ok
+test stddev::tests::stddev_period_accessor ... ok
+test stddev::tests::stddev_insufficient_data ... ok
+test stddev::tests::stddev_period_zero ... ok
+test stddev::tests::stddev_warmup_period ... ok
+test stddev::tests::stddev_rolling_window ... ok
+test supertrend::tests::band_ratchet_invariant ... ok
+test supertrend::tests::deterministic_replay ... ok
+test supertrend::tests::known_good_reference_series ... ok
+test supertrend::tests::accessor_roundtrip ... ok
+test supertrend::tests::insufficient_data ... ok
+test supertrend::tests::downtrend_detected_in_falling_series ... ok
+test supertrend::tests::multiplier_affects_sensitivity ... ok
+test supertrend::tests::holds_through_minor_pullback ... ok
+test supertrend::tests::name_includes_params ... ok
+test supertrend::tests::new_rejects_zero_multiplier ... ok
+test supertrend::tests::new_rejects_zero_period ... ok
+test supertrend::tests::output_length_is_candles_minus_atr_period ... ok
+test supertrend::tests::output_values_are_only_plus_or_minus_one ... ok
+test supertrend::tests::warmup_period_is_atr_period_plus_one ... ok
+test supertrend::tests::trend_flip_on_decisive_move ... ok
+test variance_ratio::tests::compute_ratio_insufficient_data ... ok
+test variance_ratio::tests::decimal_ln_of_negative_is_zero ... ok
+test variance_ratio::tests::decimal_ln_of_one_is_zero ... ok
+test supertrend::tests::new_rejects_negative_multiplier ... ok
+test variance_ratio::tests::compute_ratio_constant_prices_returns_error ... ok
+test supertrend::tests::uptrend_detected_in_rising_series ... ok
+test variance_ratio::tests::decimal_ln_of_zero_is_zero ... ok
+test variance_ratio::tests::decimal_ln_positive_value_reasonable ... ok
+test variance_ratio::tests::new_accepts_lag_two ... ok
+test variance_ratio::tests::new_rejects_lag_one ... ok
+test variance_ratio::tests::new_rejects_lag_zero ... ok
+test variance_ratio::tests::rolling_insufficient_candles ... ok
+test variance_ratio::tests::mean_reverting_series_produces_vr_below_one ... ok
+test kalman::tests::test_kalman_gain_increases_after_regime_shift ... ok
+test variance_ratio::tests::rolling_produces_correct_count ... ok
+test variance_ratio::tests::rolling_indices_are_monotonically_increasing ... ok
+test kalman::tests::test_kalman_gain_bounded ... ok
+test series::tests::series_empty ... ok
+test variance_ratio::tests::variance_of_empty_is_zero ... ok
+test sma::tests::sma_name ... ok
+test volume_signal::tests::elevated_volume_classified_correctly ... ok
+test variance_ratio::tests::variance_known_values ... ok
+test volume_signal::tests::invalid_lookback_zero_returns_error ... ok
+test variance_ratio::tests::variance_of_constant_is_zero ... ok
+test variance_ratio::tests::vr_is_always_non_negative ... ok
+test variance_ratio::tests::trending_series_produces_vr_above_one ... ok
+test wma::tests::wma_insufficient_data ... ok
+test wma::tests::wma_name ... ok
+test volume_signal::tests::normal_volume_classified_correctly ... ok
+test wma::tests::wma_period_zero ... ok
+test volume_signal::tests::returns_none_before_lookback ... ok
+test volume_signal::tests::result_count_equals_candle_count ... ok
+test volume_signal::tests::subdued_volume_classified_correctly ... ok
+test wma::tests::wma_basic ... ok
+test wma::tests::wma_emphasizes_recent ... ok
+test kalman::tests::test_kalman_innovation_variance_trending_low ... ok
+test kalman::tests::test_kalman_gain_stabilizes_in_trend ... ok
+test kalman::tests::test_kalman_normalized_innovation_regime_separation ... ok
+test kalman::tests::test_eiv_window_changes_output ... ok
+test kalman::tests::test_kalman_innovation_variance_choppy_high ... ok
+test kalman::tests::test_eiv_window_shorter_detects_regime_shift_faster ... ok
+
+test result: ok. 236 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests quant_indicators
+
+running 14 tests
+test crates/quant-indicators/src/stddev.rs - stddev::StdDev (line 23) ... ok
+test crates/quant-indicators/src/macd.rs - macd::Macd (line 28) ... ok
+test crates/quant-indicators/src/atr.rs - atr::Atr (line 27) ... ok
+test crates/quant-indicators/src/rsi.rs - rsi::Rsi (line 26) ... ok
+test crates/quant-indicators/src/wma.rs - wma::Wma (line 23) ... ok
+test crates/quant-indicators/src/kalman.rs - kalman::KalmanFilter (line 63) ... ok
+test crates/quant-indicators/src/rolling_zscore.rs - rolling_zscore::RollingZScore (line 23) ... ok
+test crates/quant-indicators/src/supertrend.rs - supertrend::Supertrend (line 45) ... ok
+test crates/quant-indicators/src/momentum.rs - momentum::Momentum (line 20) ... ok
+test crates/quant-indicators/src/sma.rs - sma::Sma (line 22) ... ok
+test crates/quant-indicators/src/ema.rs - ema::Ema (line 24) ... ok
+test crates/quant-indicators/src/bollinger.rs - bollinger::BollingerBands (line 51) ... ok
+test crates/quant-indicators/src/hull.rs - hull::HullMa (line 22) ... ok
+test crates/quant-indicators/src/lib.rs - (line 17) ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
