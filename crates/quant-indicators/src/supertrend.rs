@@ -151,9 +151,15 @@ fn ratchet_bands(
 /// Determine new direction based on close vs bands.
 fn flip_direction(direction: Decimal, close: Decimal, lower: Decimal, upper: Decimal) -> Decimal {
     if direction == Decimal::ONE {
-        if close < lower { -Decimal::ONE } else { Decimal::ONE }
+        if close < lower {
+            -Decimal::ONE
+        } else {
+            Decimal::ONE
+        }
+    } else if close > upper {
+        Decimal::ONE
     } else {
-        if close > upper { Decimal::ONE } else { -Decimal::ONE }
+        -Decimal::ONE
     }
 }
 
@@ -197,7 +203,11 @@ impl Indicator for Supertrend {
             let basic_lower = mid_i - self.multiplier * atr_values[i];
 
             let (new_lower, new_upper) = ratchet_bands(
-                basic_lower, basic_upper, final_lower, final_upper, candles[i - 1].close(),
+                basic_lower,
+                basic_upper,
+                final_lower,
+                final_upper,
+                candles[i - 1].close(),
             );
             direction = flip_direction(direction, candles[i].close(), new_lower, new_upper);
             final_upper = new_upper;
