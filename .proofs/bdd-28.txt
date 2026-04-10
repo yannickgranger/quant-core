@@ -1,0 +1,10 @@
+   Compiling quant-indicators v0.4.0 (/var/mnt/workspaces/quant-core/.claude/worktrees/work-28/crates/quant-indicators)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/ratio_supertrend_integration.rs (target/debug/deps/ratio_supertrend_integration-2f63a1be136e2a7f)
+
+running 2 tests
+test ratio_candles_downtrend_feeds_supertrend ... ok
+test ratio_candles_feed_supertrend_end_to_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
