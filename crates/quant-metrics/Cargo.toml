@@ -3,6 +3,11 @@ name = "quant-metrics"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
+categories.workspace = true
+keywords = ["trading", "sharpe", "sortino", "drawdown", "portfolio"]
+readme = "README.md"
+documentation = "https://docs.rs/quant-metrics"
 description = "Pure performance statistics library for trading — Sharpe, Sortino, drawdown, VaR, portfolio composition"
 
 [lints]
