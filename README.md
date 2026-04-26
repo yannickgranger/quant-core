@@ -23,9 +23,9 @@ quant-indicators
 
 ```toml
 [dependencies]
-quant-primitives = { git = "https://agency.lab:3000/yg/quant-core.git", tag = "v0.1.0" }
-quant-indicators = { git = "https://agency.lab:3000/yg/quant-core.git", tag = "v0.1.0" }
-quant-metrics    = { git = "https://agency.lab:3000/yg/quant-core.git", tag = "v0.1.0" }
+quant-primitives = "0.4"
+quant-indicators = "0.4"
+quant-metrics    = "0.4"
 ```
 
 ```rust
@@ -36,10 +36,8 @@ use quant_metrics::{sharpe_ratio, max_drawdown};
 
 ## Versioning
 
-- Semver, independent of qbot-core version
-- Consumers pin to a specific git rev or tag
-- Bump process: push tag `vX.Y.Z` on main after review
+Semver. The three crates version in lockstep (workspace-inherited `version = "0.4.0"`).
 
 ## License
 
-MIT
+MIT — see [LICENSE-MIT](LICENSE-MIT).

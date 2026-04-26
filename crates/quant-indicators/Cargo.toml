@@ -3,6 +3,11 @@ name = "quant-indicators"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+authors.workspace = true
+categories.workspace = true
+keywords = ["trading", "indicators", "technical-analysis", "rsi", "bollinger"]
+readme = "README.md"
+documentation = "https://docs.rs/quant-indicators"
 description = "Pure indicator math library for trading — MA, RSI, Bollinger, MACD, ATR, HRP"
 
 [lints]

@@ -10,12 +10,15 @@ members = [
 version = "0.4.0"
 edition = "2021"
 license = "MIT"
+authors = ["Yannick Gger <yannick.gger@gmail.com>"]
+keywords = ["trading", "quantitative", "finance", "decimal", "indicators"]
+categories = ["finance", "mathematics", "algorithms"]
 
 [workspace.dependencies]
 # Internal
-quant-primitives = { path = "crates/quant-primitives" }
-quant-indicators = { path = "crates/quant-indicators" }
-quant-metrics = { path = "crates/quant-metrics" }
+quant-primitives = { path = "crates/quant-primitives", version = "0.4.0" }
+quant-indicators = { path = "crates/quant-indicators", version = "0.4.0" }
+quant-metrics = { path = "crates/quant-metrics", version = "0.4.0" }
 
 # Time
 chrono = { version = "0.4", features = ["serde"] }
