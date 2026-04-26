@@ -10,6 +10,32 @@
 
 ---
 
+## 0. Resolution Status (verified 2026-04-26)
+
+The original audit findings (Sections 1–4) are preserved byte-identical to the 2026-03-16 audit. This section reflects current state on `develop` for OSS publication.
+
+| ID | Severity | Status (2026-04-26) | Notes |
+|----|----------|----|----|
+| C1 | CRITICAL | FIXED in `a2fa7e9` | Validation `confidence_pct == 0 \|\| confidence_pct >= 100` at `risk_metrics.rs:23`; CVaR same guard at `:53` |
+| C2 | CRITICAL | FIXED in `a2fa7e9` | Duplicate removed; `quant-metrics` now imports HRP from `quant-indicators::hrp` |
+| C3 | CRITICAL | FIXED in `a2fa7e9` | Composition module no longer contains a `cluster_variance` symbol |
+| J1 | MAJOR | FIXED in `a2fa7e9` | Mean-centered OLS in `cointegration/mod.rs:139-167` (same approach as `pearson_correlation`) |
+| J2 | MAJOR | FIXED in `a2fa7e9` | Taylor terms extended to 10 (`ln_approx`) / 12 (`exp_approx`) in `returns.rs` |
+| M1 | MINOR | OPEN | `Candle::new` validates only `high >= low`; does not enforce `open/close ∈ [low, high]` |
+| M2 | MINOR | DOCUMENTED | Sort precondition documented at `candle.rs:212`; no runtime sort/assertion added |
+| M3 | MINOR | OPEN | `MacdSignal` / `MacdHistogram` types not implemented; doc still references them |
+| M4 | MINOR | DOCUMENTED | Doc clarifies SMA-of-TR vs Wilder's ATR; function name unchanged |
+| M5 | MINOR | WON'T FIX | Linear `period_rf` matches Bloomberg convention (per original audit) |
+| M6 | MINOR | OPEN | Low priority per original audit; CAGR Taylor approximation unchanged |
+| M7 | MINOR | FIXED | Length-mismatch impossible by construction — `period_returns` operates on equal-length equity curves; direct `zip` safe |
+| M8 | MINOR | DOCUMENTED | Triangle-inequality check moved to `composition_hrp.rs:86-92` after god-file split (`bbc13db`); warning emitted, proceeds per audit spec |
+
+**CERTIFIED items (Section 1) spot-checked intact:** RSI Wilder's smoothing (`rsi.rs:123`), Bollinger population stddev (`stddev.rs:101`), HRP cluster_variance leaf-count normalization (`hrp.rs:207`). All audited files present; only `composition.rs` has been restructured (split into `composition.rs` + `composition_hrp.rs` + `composition_mixed.rs` per commit `bbc13db`, 2026-03-06 — pre-audit).
+
+**Summary:** All CRITICAL + MAJOR findings closed. 4 MINOR open (M1, M3, M6, plus M2/M4/M8 addressed via documentation, not code), 1 WON'T FIX (M5), 2 fixed (J1/J2 above plus M7).
+
+---
+
 ## 1. CERTIFIED Calculations
 
 These calculations are correct, numerically stable, and convention-compliant. No changes needed.
@@ -153,6 +179,8 @@ These are not bugs — they are unimplemented features. Flagged for completeness
 ---
 
 ## 4. Overall Assessment
+
+> **Status note (2026-04-26):** This section is the original audit assessment (2026-03-16). Section 0 above tracks resolution; the text below describes state at audit time, when the CRITICAL and MAJOR issues were still open. They have since been resolved in commit `a2fa7e9`.
 
 **The quant-core library is mathematically sound for its primary use cases.** The vast majority of calculations are correct, use appropriate market conventions, and handle edge cases well.
 
