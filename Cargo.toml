@@ -7,18 +7,20 @@ members = [
 ]
 
 [workspace.package]
-version = "0.4.0"
+version = "0.7.0"
 edition = "2021"
 license = "MIT"
 authors = ["Yannick Gger <yannick.gger@gmail.com>"]
+repository = "https://github.com/yannickgranger/quant-core"
+homepage = "https://github.com/yannickgranger/quant-core"
 keywords = ["trading", "quantitative", "finance", "decimal", "indicators"]
 categories = ["finance", "mathematics", "algorithms"]
 
 [workspace.dependencies]
 # Internal
-quant-primitives = { path = "crates/quant-primitives", version = "0.4.0" }
-quant-indicators = { path = "crates/quant-indicators", version = "0.4.0" }
-quant-metrics = { path = "crates/quant-metrics", version = "0.4.0" }
+quant-primitives = { path = "crates/quant-primitives", version = "0.7.0" }
+quant-indicators = { path = "crates/quant-indicators", version = "0.7.0" }
+quant-metrics = { path = "crates/quant-metrics", version = "0.7.0" }
 
 # Time
 chrono = { version = "0.4", features = ["serde"] }
