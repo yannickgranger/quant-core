@@ -1,10 +1,10 @@
 # quant-core Audit Verdict
 
 **Date:** 2026-03-16
-**Auditors:**
-- **dr-meucci** (Quant PhD) — formula correctness, mathematical proofs
-- **trader** (15yr practitioner) — market conventions, practical semantics
-- **ensae** (ENSAE engineer) — numerical stability, precision
+**Reviewers (Claude Opus agent personas, not human reviewers):**
+- **quant-phd-persona** — formula correctness, mathematical proofs (configured with Quant PhD expertise context)
+- **trader-persona** — market conventions, practical semantics (configured with 15yr practitioner expertise context)
+- **numerical-stability-persona** — numerical stability, precision (configured with numerical-methods engineer expertise context)
 
 **Scope:** All calculations in `quant-primitives`, `quant-indicators`, `quant-metrics`
 
@@ -173,4 +173,4 @@ These are not bugs — they are unimplemented features. Flagged for completeness
 
 ---
 
-*Signed by the audit committee, 2026-03-16*
+*Reviewed by Claude Opus agent personas, 2026-03-16. This is not a human-conducted audit.*
